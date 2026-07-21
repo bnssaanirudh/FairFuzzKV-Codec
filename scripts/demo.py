@@ -32,15 +32,17 @@ def main():
     
     print(f"\n[1] Capturing KV Cache from {config.model.model_name}...")
     telemetry = TelemetryTracker("cpu")
-    
+    real_capture_succeeded = False
+
     try:
         capture = HFCapture(config.model.model_name, device="cpu", dtype=torch.float32)
         text = "FairFuzzKV-Codec is a research project for compressing KV caches."
-        
+
         telemetry.start_recording()
         K, V = capture.capture_prefill_kv(text, config.selection)
         metrics = telemetry.end_recording("hf_capture")
         print(f"Captured K shape: {K.shape}, V shape: {V.shape} in {metrics['elapsed_ms']:.2f} ms")
+        real_capture_succeeded = True
     except Exception as e:
         print(f"Failed to load model from HF. Error: {e}")
         print("Fallback to synthetic data for demo...")
@@ -86,11 +88,11 @@ def main():
         print(f"  Decode time: {dec_metrics['elapsed_ms']:.2f} ms")
         print(f"  Attention KV Distortion (MSE): {mse:.6f}")
         
-        bpt = meta['accountant_report']['logical_bits'] / (K.size(1) * K.size(3))
-        
+        bpe = meta['accountant_report']['logical_bits'] / K.numel()
+
         results.append({
             'codec_name': name,
-            'bits_per_token': bpt,
+            'bits_per_token': bpe,
             'distortion': mse
         })
         
@@ -99,20 +101,25 @@ def main():
             'compression_ratio': comp_ratio
         })
         
-    print("\n[4] Matched-Bit Evaluator (Target: 4 bits/token)...")
+    print("\n[4] Matched-Bit Evaluator (Target: 4 bits/element)...")
     evaluator = MatchedBitEvaluator(target_bits_per_token=4.0, tolerance=0.10)
+    matched_bit_succeeded = False
     try:
         tuned_topk = evaluator.tune_topk(K, config_hash)
-        bpt = evaluator._eval_size(tuned_topk, K)
-        print(f"Successfully tuned Top-K to {bpt:.2f} bits/token!")
+        bpe = evaluator._eval_size(tuned_topk, K)
+        print(f"Successfully tuned Top-K to {bpe:.2f} bits/element!")
+        matched_bit_succeeded = True
     except Exception as e:
         print(f"Matched bit evaluator failed: {e}")
-        
+
     print("\n[5] Generating Plots and Dashboard...")
     plot_distortion_vs_budget(results, str(run_dir))
     plot_compression_ratio(ratio_results, str(run_dir))
-    
-    print(f"\n[DEMO] Success! Grade-Floor Baseline Gate passed. Check results in: {run_dir}")
+
+    if real_capture_succeeded and matched_bit_succeeded:
+        print(f"\n[DEMO] Success! Grade-Floor Baseline Gate passed. Check results in: {run_dir}")
+    else:
+        print(f"\n[DEMO] PARTIAL: real_capture={real_capture_succeeded}, matched_bit={matched_bit_succeeded}. Check results in: {run_dir}")
 
 if __name__ == "__main__":
     main()

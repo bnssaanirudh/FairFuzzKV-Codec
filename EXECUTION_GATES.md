@@ -11,8 +11,8 @@ These are the strict Go/No-Go gates for the FairFuzzKV-Codec implementation.
 - **Validation**: `tests/core/test_execution.py`
 
 ## Gate 3: Budget Enforcement
-- **Condition**: The exact byte accounting of the compressed stream must be mathematically less than or equal to the defined `bit_budget` in the configuration.
-- **Validation**: `tests/evaluation/test_budget.py` (Pending implementation of lossy codecs)
+- **Condition**: The exact byte accounting of the compressed stream must be mathematically less than or equal to the defined `bit_budget` in the configuration. The evaluator must refuse to return a codec when the target cannot be reached within tolerance.
+- **Validation**: `tests/evaluation/test_budget.py`
 
 ## Gate 4: Manifest Integrity
 - **Condition**: Every CLI command execution must write a complete, schema-validated JSONL manifest.

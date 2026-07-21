@@ -41,6 +41,7 @@ def inspect(config_path: Optional[Path] = None):
 def capture(config_path: Optional[Path] = None):
     """Capture raw KV-cache activations (or generate synthetic fixture)."""
     config, manager, run_dir = setup_execution(config_path)
+    typer.echo(f"Run Directory: {run_dir}")
     typer.echo("Generating synthetic KV-cache fixture...")
     tensor = generate_synthetic_kv_cache(
         layers=config.model.layer_count,
@@ -57,6 +58,7 @@ def capture(config_path: Optional[Path] = None):
 def encode(config_path: Optional[Path] = None):
     """Encode KV-cache using the selected codec."""
     config, manager, run_dir = setup_execution(config_path)
+    typer.echo(f"Run Directory: {run_dir}")
     tensor = generate_synthetic_kv_cache(
         layers=config.model.layer_count, batch=1, heads=config.model.head_count, sequence=10, head_dim=config.model.head_dim, device=config.hardware.device
     )
@@ -69,6 +71,7 @@ def encode(config_path: Optional[Path] = None):
 def decode(config_path: Optional[Path] = None):
     """Decode KV-cache from a byte stream."""
     config, manager, run_dir = setup_execution(config_path)
+    typer.echo(f"Run Directory: {run_dir}")
     # Simulate encode -> decode pipeline
     tensor = generate_synthetic_kv_cache(
         layers=config.model.layer_count, batch=1, heads=config.model.head_count, sequence=10, head_dim=config.model.head_dim, device=config.hardware.device
@@ -87,15 +90,30 @@ def decode(config_path: Optional[Path] = None):
 
 @app.command()
 def evaluate(config_path: Optional[Path] = None):
-    """Run evaluation pipelines."""
+    """Run a NoOp round-trip evaluation on the fixture and report the measured exact-match result."""
     config, manager, run_dir = setup_execution(config_path)
-    typer.echo("Evaluating model...")
-    manager.write_manifest(run_dir, config, {"status": "evaluated", "score": 1.0})
+    typer.echo(f"Run Directory: {run_dir}")
+    typer.echo("Evaluating codec round-trip on fixture...")
+    tensor = generate_synthetic_kv_cache(
+        layers=config.model.layer_count, batch=1, heads=config.model.head_count, sequence=10, head_dim=config.model.head_dim, device=config.hardware.device
+    )
+    codec = NoOpCodec()
+    byte_stream, metadata = codec.encode_prefill(tensor)
+
+    import torch
+    dtype_map = {"float16": torch.float16, "bfloat16": torch.bfloat16, "float32": torch.float32}
+    dtype = dtype_map[config.hardware.dtype]
+    reconstructed = codec.decode(byte_stream, metadata, tuple(metadata["shape"]), dtype, config.hardware.device)
+    exact_match = torch.all(tensor == reconstructed).item()
+
+    typer.echo(f"Exact match: {exact_match}")
+    manager.write_manifest(run_dir, config, {"status": "evaluated", "exact_match": exact_match, "serialized_bytes": len(byte_stream)})
 
 @app.command()
 def dashboard(config_path: Optional[Path] = None):
     """Generate HTML dashboard summary from manifests."""
     config, manager, run_dir = setup_execution(config_path)
+    typer.echo(f"Run Directory: {run_dir}")
     typer.echo("Generating dashboard...")
     html_path = run_dir / "dashboard.html"
     with open(html_path, "w") as f:

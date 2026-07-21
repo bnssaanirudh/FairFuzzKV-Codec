@@ -31,12 +31,12 @@ def test_matched_bit_evaluator():
     tensor = generate_synthetic_kv_cache(1, 1, 1, 32, 64, device="cpu")
     config_hash = "test_hash"
     
-    # Target the exact bits that Uniform 4-bit produces to test the checker
+    # Target the exact bits/element that Uniform 4-bit produces to test the checker
     test_codec = UniformQuantCodec(config_hash, num_bits=4)
     byte_stream, meta = test_codec.encode_prefill(tensor)
-    actual_bpt = meta["accountant_report"]["logical_bits"] / (tensor.size(1) * tensor.size(3))
-    
-    evaluator = MatchedBitEvaluator(target_bits_per_token=actual_bpt, tolerance=0.1)
+    actual_bpe = meta["accountant_report"]["logical_bits"] / tensor.numel()
+
+    evaluator = MatchedBitEvaluator(target_bits_per_token=actual_bpe, tolerance=0.1)
     
     # Uniform 4-bit should match exactly
     codec = evaluator.check_quant_codec(tensor, config_hash, 4)

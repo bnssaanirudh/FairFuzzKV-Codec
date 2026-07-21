@@ -17,14 +17,14 @@ This document maps the frozen specification components to concrete code paths.
 - **Proposition 2 (Allocation Optimality)**: Tested in `tests/eval/test_prop2_allocation.py` (Pending)
 
 ## Datasets
-- **Dataset 1 (LongBench)**: Integrations in `fairfuzzkv_codec.benchmarks.longbench`
-- **Dataset 2 (PG-19)**: Integrations in `fairfuzzkv_codec.benchmarks.pg19`
+- **Dataset 1 (LongBench)**: Not yet integrated. Planned path: `fairfuzzkv_codec.benchmarks.longbench` (Pending)
+- **Dataset 2 (PG-19)**: Not yet integrated. Planned path: `fairfuzzkv_codec.benchmarks.pg19` (Pending)
 
 ## Metric Families
-- **Compression Efficiency**: Measured via exact byte accounting (not sparsity masks). Evaluated in `fairfuzzkv_codec.evaluation.compression`.
-- **Reconstruction Error**: L2 distance, cosine similarity. Evaluated in `fairfuzzkv_codec.evaluation.reconstruction`.
-- **Downstream Task Accuracy**: Exact match, F1. Evaluated in `fairfuzzkv_codec.evaluation.downstream`.
-- **Throughput/Latency**: Prefill vs Decode speeds. Evaluated in `fairfuzzkv_codec.evaluation.performance`.
+- **Compression Efficiency**: Measured via exact byte accounting (not sparsity masks). Implemented in `fairfuzzkv_codec.codec.binary_serializer.ByteAccountant`, tested in `tests/codec/test_accounting.py`.
+- **Reconstruction Error**: L2/MSE distortion via attention-equivalence check. Implemented in `fairfuzzkv_codec.benchmarks.attention_harness.AttentionVerificationHarness`, tested in `tests/cache_capture/test_hf_capture.py`.
+- **Downstream Task Accuracy**: Exact match, F1 on real benchmark datasets. Not yet implemented — requires Dataset 1/2 integration above. Planned path: `fairfuzzkv_codec.evaluation.downstream` (Pending)
+- **Throughput/Latency**: Prefill vs Decode speeds. Implemented in `fairfuzzkv_codec.evaluation.profiler.TelemetryTracker`.
 
 ## Go/No-Go Gates
 See `EXECUTION_GATES.md` for the gates and their corresponding validation scripts.
