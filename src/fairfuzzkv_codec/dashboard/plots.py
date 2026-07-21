@@ -22,7 +22,7 @@ def plot_distortion_vs_budget(results: List[Dict], output_dir: str):
         
         plt.plot(x, y, marker='o', label=codec)
         
-    plt.xlabel('Bits per Token')
+    plt.xlabel('Bits per Element')
     plt.ylabel('KV Distortion (MSE)')
     plt.title('KV Distortion vs Bit Budget')
     plt.legend()

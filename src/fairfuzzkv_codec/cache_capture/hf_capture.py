@@ -39,18 +39,26 @@ class HFCapture:
         k_tensors = []
         v_tensors = []
         
-        # Process layer selection
-        if hasattr(past_key_values, "__len__"):
-            num_layers = len(past_key_values)
+        # Process layer selection.
+        # transformers >=4.51 uses DynamicCache.layers[i].keys/.values (new API).
+        # Older versions used DynamicCache.key_cache/.value_cache lists, or a
+        # plain tuple-of-tuples for legacy models. Check newest API first.
+        if hasattr(past_key_values, "layers"):
+            num_layers = len(past_key_values.layers)
         elif hasattr(past_key_values, "key_cache"):
             num_layers = len(past_key_values.key_cache)
+        elif hasattr(past_key_values, "__len__"):
+            num_layers = len(past_key_values)
         else:
             num_layers = 1 # Fallback
-            
+
         layer_indices = selection.layers if selection.layers is not None else list(range(num_layers))
-        
+
         for layer_idx in layer_indices:
-            if hasattr(past_key_values, "key_cache"):
+            if hasattr(past_key_values, "layers"):
+                k = past_key_values.layers[layer_idx].keys
+                v = past_key_values.layers[layer_idx].values
+            elif hasattr(past_key_values, "key_cache"):
                 k = past_key_values.key_cache[layer_idx]
                 v = past_key_values.value_cache[layer_idx]
             else:

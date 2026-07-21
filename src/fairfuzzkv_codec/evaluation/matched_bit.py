@@ -6,23 +6,22 @@ from fairfuzzkv_codec.codec.baselines import UniformQuantCodec, TopKCodec
 class MatchedBitEvaluator:
     """
     Evaluator that strictly enforces a matched-total-bit budget for compression comparisons.
-    Given a target bits/token, it tunes the codec parameters until the serialized size falls
-    within tolerance. Refuses comparisons if unable to match.
+    Given a target bits/element (CodecBudget.total_bits_per_element), it tunes the codec
+    parameters until the serialized size falls within tolerance. Refuses comparisons if
+    unable to match.
     """
     def __init__(self, target_bits_per_token: float, tolerance: float = 0.05):
         self.target_bits = target_bits_per_token
         self.tolerance = tolerance
 
     def _eval_size(self, codec: BaseCodec, kv_cache: torch.Tensor) -> float:
-        """Returns the actual logical bits per token based on byte accountant report."""
+        """Returns the actual logical bits per scalar element based on byte accountant report."""
         byte_stream, meta = codec.encode_prefill(kv_cache)
         accountant_report = meta["accountant_report"]
-        
-        # total logical bits / total tokens
-        # tokens = batch * seq_len
-        tokens = kv_cache.size(1) * kv_cache.size(3)
-        actual_bits_per_token = accountant_report["logical_bits"] / tokens
-        return actual_bits_per_token
+
+        # total logical bits / total scalar elements (layers * batch * heads * seq * head_dim)
+        actual_bits_per_element = accountant_report["logical_bits"] / kv_cache.numel()
+        return actual_bits_per_element
 
     def tune_topk(self, kv_cache: torch.Tensor, config_hash: str) -> TopKCodec:
         """Binary search for retention ratio."""

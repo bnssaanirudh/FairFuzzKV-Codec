@@ -99,10 +99,13 @@ class TopKCodec(BaseCodec):
         }
         
         byte_stream, accountant = BinarySerializer.serialize(self.config_hash, tensors, metadata)
-        # Overhead: if we packed it, we would need 1 bit per token for the mask or indices.
+        # This baseline stores pruned tokens densely (zeroed) rather than packing
+        # a real sparse mask/index list, so no mask bytes are actually written to
+        # byte_stream. Track the theoretical logical cost (1 bit per token for the
+        # mask) without inflating serialized_bytes beyond what was really written.
         num_tokens = kv_cache.size(0) * kv_cache.size(1) * kv_cache.size(2) * kv_cache.size(3)
-        accountant.add_component("mask_overhead", num_tokens // 8, num_tokens)
-        
+        accountant.add_logical_only_component("mask_overhead", num_tokens)
+
         metadata["accountant_report"] = accountant.report()
         return byte_stream, metadata
 

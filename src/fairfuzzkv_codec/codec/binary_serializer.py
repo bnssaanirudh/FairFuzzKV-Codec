@@ -17,6 +17,16 @@ class ByteAccountant:
         self.components[name] = size_in_bytes
         self.serialized_bytes += size_in_bytes
         self.logical_bits += logical_bits
+
+    def add_logical_only_component(self, name: str, logical_bits: int):
+        """Track a component that contributes to the theoretical logical
+        bit-budget but was never actually written into the serialized byte
+        stream (e.g. a baseline that stores pruned data densely instead of
+        packing a real sparse mask/index list). Must never add to
+        serialized_bytes, or the report would claim a file size larger than
+        the actual returned bytes."""
+        self.components[name] = 0
+        self.logical_bits += logical_bits
         
     def report(self) -> Dict[str, Any]:
         return {
