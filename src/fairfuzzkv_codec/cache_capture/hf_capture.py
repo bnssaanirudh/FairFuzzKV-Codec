@@ -36,18 +36,25 @@ class HFCapture:
         outputs = self.model(**inputs, use_cache=True)
         past_key_values = outputs.past_key_values
         
-        # past_key_values is typically a tuple of length num_layers
-        # Each element is a tuple (key, value) of shape [batch, num_heads, seq_len, head_dim]
-        num_layers = len(past_key_values)
-        
         k_tensors = []
         v_tensors = []
         
         # Process layer selection
+        if hasattr(past_key_values, "__len__"):
+            num_layers = len(past_key_values)
+        elif hasattr(past_key_values, "key_cache"):
+            num_layers = len(past_key_values.key_cache)
+        else:
+            num_layers = 1 # Fallback
+            
         layer_indices = selection.layers if selection.layers is not None else list(range(num_layers))
         
         for layer_idx in layer_indices:
-            k, v = past_key_values[layer_idx]
+            if hasattr(past_key_values, "key_cache"):
+                k = past_key_values.key_cache[layer_idx]
+                v = past_key_values.value_cache[layer_idx]
+            else:
+                k, v = past_key_values[layer_idx]
             
             # Process head selection
             if selection.heads is not None:
