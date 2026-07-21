@@ -2,9 +2,11 @@
 
 FairFuzzKV-Codec is a research project for memory-conscious compression of Key-Value (KV) caches in Large Language Models.
 
-## Current Project Status: Grade-Floor Baseline Gate Complete
+## Current Project Status: Fragility Cohorts Complete (Prompts 1-4)
 
-We are actively building the infrastructure and baseline evaluation pipeline. The current state of the repository has successfully completed the **Vertical Skeleton Initialization** and the **Grade-Floor Baseline Gate**.
+We are actively building the infrastructure and baseline evaluation pipeline. The repository has completed the **Vertical Skeleton Initialization**, the **Grade-Floor Baseline Gate**, the **Unicode-Aware Group Mapper (Module 1)**, and the **Tokenizer Fragility Estimator & Cohort Builder (Module 2)**.
+
+> See [PENDING.md](PENDING.md) for the honest list of known gaps, deferred scope, and heuristic ceilings.
 
 ### What has been implemented so far:
 
@@ -32,19 +34,54 @@ We are actively building the infrastructure and baseline evaluation pipeline. Th
    - `TelemetryTracker`: Measures peak CPU/GPU memory usage, prefill latency, and encode/decode times across warm-up and repeated sampling steps.
    - Matplotlib Dashboarding: Plots KV Distortion vs Bit Budget and Byte-level Compression Ratios.
 
+6. **Module 1 — Unicode-Aware Surface-Unit & Group Mapper** (`fairfuzzkv_codec.unicode_grouping`)
+   - Extended grapheme cluster segmentation (UAX #29) — never splits Indic combining sequences or emoji ZWJ sequences.
+   - Surface units for words, punctuation, whitespace, numbers, URLs, and emoji, with structurally exact round-trip coverage (no gaps/overlaps).
+   - `GroupMapper` aligns tokenizer subtokens to surface units via fast-tokenizer offset mappings, with deterministic repair rules and an explicit quarantine path (never guesses silently).
+   - Works across two distinct tokenizer families (byte-level BPE, SentencePiece); versioned, JSON-serializable audit reports.
+
+7. **Module 2 — Tokenizer Fragility Estimator & Cohort Builder** (`fairfuzzkv_codec.fragility_estimation`)
+   - Per-group features (subtokens, chars/bytes-per-token, continuation ratio, script transitions, normalization sensitivity, rare-token proxy, boundary mismatch, token-cost inflation vs. English reference).
+   - **Transparent monotone risk score** as the mandatory audit baseline (fixed, human-specified weights — never presented as learned), plus calibrated logistic/tree models validated against the transparent baseline on held-out data with reliability curves.
+   - Quantile risk cohorts with minimum-sample-size merge and deterministic tie rules, stored in JSON manifests; cross-tokenizer stability analysis.
+   - **Leakage guard**: raw language/script labels and task/compression outcomes are structurally forbidden from reaching any risk score or cohort — script grouping is descriptive-dashboard-only.
+
 ### Next Steps:
-- **Fairness & Fragility Enhancements:** We are ready to implement the fairness-aware modules (e.g., Unicode Grouping or Fragility Estimation) to optimize the lossy quantization strategies dynamically.
+- **Allocation (Module, Prompt 5+):** consume fragility cohorts as the fairness variable for bit-budget allocation across layers/heads/cohorts.
 
 ## Usage
 
-You can run the end-to-end baseline evaluation on CPU by executing the demo script:
+Requires Python >= 3.12 and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-# Ensure dependencies are installed (requires Python >= 3.12 and uv)
+# Install dependencies
 uv sync
 
-# Run the Grade-Floor Demo
+# Run the Grade-Floor baseline demo (real HF capture -> encode -> decode -> matched-bit eval)
 uv run python scripts/demo.py
+
+# Run the full test suite (unit + property-based, both tokenizer families)
+uv run pytest
+
+# Lint and type-check
+uv run ruff check .
+uv run mypy .
 ```
 
-This will run the capture, encode, decode, and evaluation loop and output artifacts (manifests and plots) to the `results/` directory.
+The demo runs the capture, encode, decode, and evaluation loop and writes artifacts (manifests and plots) to the `results/` directory.
+
+### Using Module 1 & 2 programmatically
+
+```python
+from transformers import AutoTokenizer
+from fairfuzzkv_codec.fragility_estimation import compute_fragility_report, build_cohort_definition, assign_cohort
+
+tok = AutoTokenizer.from_pretrained("yujiepan/qwen2-tiny-random")
+report = compute_fragility_report("Mujhe ye बहुत पसंद है 😀", tok)
+
+for fv, rs in zip(report.feature_vectors, report.risk_scores):
+    print(fv.unit_char_span, round(rs.score, 3), rs.feature_contributions)
+
+scores = [rs.score for rs in report.risk_scores]
+cohorts = build_cohort_definition(scores, tokenizer_name="qwen2", corpus_id="demo")
+```
