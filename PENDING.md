@@ -1,10 +1,26 @@
 # Pending / Known Gaps
 
-Status as of Prompt 4 completion. Everything below is either an environment
+Status as of Prompt 5 completion. Everything below is either an environment
 limitation, a deliberately-deferred scope item from a later prompt, or a
 documented heuristic ceiling. Nothing here is a failing test or a broken
-feature in the completed prompts (Prompts 1-4 all pass: 133/133 tests, ruff
+feature in the completed prompts (Prompts 1-5 all pass: 173/173 tests, ruff
 clean, mypy clean).
+
+## Gate 1 (Prompt 5) result: WEAK_PASS, not PASS - read before building Allocation
+
+The real 200-group causal study (`gate1_study/GATE1_REPORT.md`) found only a
+small (7.5-point), confound-entangled effect of evidence fragmentation on
+compression-induced task failure - the lossless FullKV control itself
+collapses 48%→0% between n_g=1 and n_g=8, so the study cannot cleanly
+attribute that collapse to compression rather than the base model failing to
+parse the (synthetic, zero-width-joiner-heavy) high-fragmentation renderings
+at all. See RISK_REGISTER R-06. **Do not build an Allocation module premised
+on "fragmentation causally requires protection" without first either (a)
+re-running Gate 1 with more naturalistic high-fragmentation renderings and/or
+a larger model, or (b) explicitly framing fragility-cohort-based allocation
+as a heuristic choice, not an empirically validated one**, per the Prompt 5
+non-negotiable instruction and `gate1_study/GATE1_REPORT.md`'s own next-steps
+section.
 
 ## Environment-blocked (not code defects)
 

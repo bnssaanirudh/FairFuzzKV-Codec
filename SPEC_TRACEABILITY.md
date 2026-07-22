@@ -11,6 +11,7 @@ This document maps the frozen specification components to concrete code paths.
 6. **Allocation**: `fairfuzzkv_codec.allocation`
 7. **Metadata Coding**: `fairfuzzkv_codec.metadata_coding`
 8. **Decoder/Reconstruction**: `fairfuzzkv_codec.decoder`
+9. **FragKV-MinPairs / Gate 1 Causal Test**: `fairfuzzkv_codec.benchmarks.fragkv_minpairs` (dataset generator, validators, immutable split hash, pre-registered Gate 1 decision logic, real-model runner via KV-cache splicing). Tested in `tests/benchmarks/fragkv_minpairs/`. Real 200-group study result: `gate1_study/GATE1_REPORT.md` (**WEAK_PASS** - see RISK_REGISTER R-06 and CLAIMS_LEDGER C-11).
 
 ## Propositions
 - **Proposition 1 (Fragility Distribution)**: Tested in `tests/eval/test_prop1_fragility.py` (Pending)

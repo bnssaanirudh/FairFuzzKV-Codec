@@ -2,11 +2,12 @@
 
 FairFuzzKV-Codec is a research project for memory-conscious compression of Key-Value (KV) caches in Large Language Models.
 
-## Current Project Status: Fragility Cohorts Complete (Prompts 1-4)
+## Current Project Status: Gate 1 Causal Test Complete (Prompts 1-5)
 
-We are actively building the infrastructure and baseline evaluation pipeline. The repository has completed the **Vertical Skeleton Initialization**, the **Grade-Floor Baseline Gate**, the **Unicode-Aware Group Mapper (Module 1)**, and the **Tokenizer Fragility Estimator & Cohort Builder (Module 2)**.
+We are actively building the infrastructure and baseline evaluation pipeline. The repository has completed the **Vertical Skeleton Initialization**, the **Grade-Floor Baseline Gate**, the **Unicode-Aware Group Mapper (Module 1)**, the **Tokenizer Fragility Estimator & Cohort Builder (Module 2)**, and the **FragKV-MinPairs Gate 1 Causal Test (Prompt 5)**.
 
 > See [PENDING.md](PENDING.md) for the honest list of known gaps, deferred scope, and heuristic ceilings.
+> **Read [gate1_study/GATE1_REPORT.md](gate1_study/GATE1_REPORT.md) before building Allocation** - Gate 1 came back **WEAK_PASS**, not PASS: fragmentation shows only a small, confound-entangled effect on compression failure at this model scale.
 
 ### What has been implemented so far:
 
@@ -46,8 +47,15 @@ We are actively building the infrastructure and baseline evaluation pipeline. Th
    - Quantile risk cohorts with minimum-sample-size merge and deterministic tie rules, stored in JSON manifests; cross-tokenizer stability analysis.
    - **Leakage guard**: raw language/script labels and task/compression outcomes are structurally forbidden from reaching any risk score or cohort — script grouping is descriptive-dashboard-only.
 
+8. **Prompt 5 — FragKV-MinPairs & Gate 1 Causal Test** (`fairfuzzkv_codec.benchmarks.fragkv_minpairs`)
+   - Minimal-pair benchmark generator: matched subject/distractors/position/difficulty, manipulating only evidence-unit fragmentation n_g ∈ {1,2,4,8} via a tokenizer-verified rendering ladder; every rendering round-trips to its canonical value.
+   - Automated validators (answer equivalence, evidence identity, token-count target, context-position matching, no-answer-leakage) and an immutable sha256 split hash.
+   - Real-model runner: captures a genuine prefill KV cache, compresses/decompresses it through FullKV + 2 codecs matched at 8 bits/element, splices the reconstruction back into the model (`DynamicCache(ddp_cache_data=...)`) to continue generation, and grades the result.
+   - **Pre-registered** PASS/WEAK_PASS/FAIL decision logic (`gate1.py`), committed and tested on synthetic fixtures *before* the real 200-group study ran.
+   - Real result: **WEAK_PASS** — see [gate1_study/GATE1_REPORT.md](gate1_study/GATE1_REPORT.md).
+
 ### Next Steps:
-- **Allocation (Module, Prompt 5+):** consume fragility cohorts as the fairness variable for bit-budget allocation across layers/heads/cohorts.
+- **Allocation (Module, Prompt 6+):** per Gate 1's WEAK_PASS result, do not premise allocation on "fragmentation causally requires protection" without re-reading `gate1_study/GATE1_REPORT.md`'s caveats first.
 
 ## Usage
 
