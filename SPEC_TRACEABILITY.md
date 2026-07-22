@@ -7,7 +7,7 @@ This document maps the frozen specification components to concrete code paths.
 2. **Unicode Grouping**: `fairfuzzkv_codec.unicode_grouping` (GroupMapper: grapheme segmentation, surface units, tokenizer alignment, quarantine, versioned audit report). Tested in `tests/unicode_grouping/`.
 3. **Fragility Estimation**: `fairfuzzkv_codec.fragility_estimation` (per-group features, transparent monotone risk score as audit baseline, calibrated logistic/tree models validated against transparent baseline on held-out data, quantile risk cohorts with min-sample merge, cross-tokenizer stability, leakage enforcement). Tested in `tests/fragility_estimation/`.
 4. **Pruning**: `fairfuzzkv_codec.pruning`
-5. **Quantization**: `fairfuzzkv_codec.quantization`
+5. **Quantization**: `fairfuzzkv_codec.quantization` + `fairfuzzkv_codec.codec.scalar_quant.ScalarQuantCodec` (symmetric/asymmetric INT8/INT4, per-tensor/per-head/per-channel/groupwise granularity, percentile/MSE-optimal clipping, calibration-set selection, saturation diagnostics, genuine INT4 nibble packing, mixed K/V and per-layer bit-width configuration via `BitWidthMap`). Tested in `tests/quantization/` and `tests/codec/test_scalar_quant.py` (58 tests). Real rate-distortion benchmark: `quantization_benchmark/` (K/V MSE and task-accuracy curves, Qwen2.5-0.5B).
 6. **Allocation**: `fairfuzzkv_codec.allocation`
 7. **Metadata Coding**: `fairfuzzkv_codec.metadata_coding`
 8. **Decoder/Reconstruction**: `fairfuzzkv_codec.decoder`

@@ -54,3 +54,31 @@ def plot_compression_ratio(results: List[Dict], output_dir: str):
     plt.savefig(out_path)
     plt.close()
     return out_path
+
+def plot_rate_distortion_curves(results: List[Dict], output_dir: str, metric_key: str = 'mse', ylabel: str = 'MSE'):
+    """
+    Rate-distortion curve: bits/element vs a distortion metric, one line per
+    tensor ('K', 'V', or 'task') so K/V/task-level curves can be compared
+    on one plot or called separately per tensor.
+    results: list of dicts with keys: 'series_name', 'bits_per_element', metric_key
+    """
+    plt.figure(figsize=(10, 6))
+
+    series_names = sorted({r['series_name'] for r in results})
+    for series in series_names:
+        series_results = [r for r in results if r['series_name'] == series]
+        series_results.sort(key=lambda x: x['bits_per_element'])
+        x = [r['bits_per_element'] for r in series_results]
+        y = [r[metric_key] for r in series_results]
+        plt.plot(x, y, marker='o', label=series)
+
+    plt.xlabel('Bits per Element')
+    plt.ylabel(ylabel)
+    plt.title(f'Rate-Distortion: {ylabel} vs Bit Budget')
+    plt.legend()
+    plt.grid(True)
+
+    out_path = os.path.join(output_dir, f'rate_distortion_{metric_key}.png')
+    plt.savefig(out_path)
+    plt.close()
+    return out_path

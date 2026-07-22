@@ -2,9 +2,9 @@
 
 FairFuzzKV-Codec is a research project for memory-conscious compression of Key-Value (KV) caches in Large Language Models.
 
-## Current Project Status: Gate 1 Causal Test Complete (Prompts 1-5)
+## Current Project Status: Scalar Quantization Suite Complete (Prompts 1-6)
 
-We are actively building the infrastructure and baseline evaluation pipeline. The repository has completed the **Vertical Skeleton Initialization**, the **Grade-Floor Baseline Gate**, the **Unicode-Aware Group Mapper (Module 1)**, the **Tokenizer Fragility Estimator & Cohort Builder (Module 2)**, and the **FragKV-MinPairs Gate 1 Causal Test (Prompt 5)**.
+We are actively building the infrastructure and baseline evaluation pipeline. The repository has completed the **Vertical Skeleton Initialization**, the **Grade-Floor Baseline Gate**, the **Unicode-Aware Group Mapper (Module 1)**, the **Tokenizer Fragility Estimator & Cohort Builder (Module 2)**, the **FragKV-MinPairs Gate 1 Causal Test (Prompt 5)**, and the **Scalar Quantization Suite (Prompt 6)**.
 
 > See [PENDING.md](PENDING.md) for the honest list of known gaps, deferred scope, and heuristic ceilings.
 > **Read [gate1_study/GATE1_REPORT.md](gate1_study/GATE1_REPORT.md) before building Allocation** - Gate 1 came back **WEAK_PASS**, not PASS: fragmentation shows only a small, confound-entangled effect on compression failure at this model scale.
@@ -54,8 +54,17 @@ We are actively building the infrastructure and baseline evaluation pipeline. Th
    - **Pre-registered** PASS/WEAK_PASS/FAIL decision logic (`gate1.py`), committed and tested on synthetic fixtures *before* the real 200-group study ran.
    - Real result: **WEAK_PASS** — see [gate1_study/GATE1_REPORT.md](gate1_study/GATE1_REPORT.md).
 
+9. **Prompt 6 — Scalar Quantization Suite** (`fairfuzzkv_codec.quantization`, `fairfuzzkv_codec.codec.scalar_quant.ScalarQuantCodec`)
+   - Symmetric and asymmetric INT8/INT4 for K and V independently, with per-tensor/per-head/per-channel/groupwise scale granularity.
+   - Percentile and MSE-optimal clipping (small grid search), outlier saturation diagnostics, deterministic calibration-set selection.
+   - **Genuine INT4 nibble packing** (two values per byte, verified by a byte-count test) - never stored one-per-byte in an int8 container.
+   - Mixed K/V precision and per-layer bit-width configuration via a compact `BitWidthMap` (sparse overrides only, not one entry per layer).
+   - Real distortion metrics (MSE, normalized L2, cosine drift, attention-output drift) and a real rate-distortion benchmark on captured Qwen2.5-0.5B caches: [quantization_benchmark/](quantization_benchmark/).
+   - Two real bugs caught and fixed during development via the benchmark run itself, not just unit tests — see RISK_REGISTER R-07/R-08.
+   - Fully standalone: no dependency on fragility cohorts, LBG/vector quantization, or fairness allocation, per this prompt's own acceptance gate.
+
 ### Next Steps:
-- **Allocation (Module, Prompt 6+):** per Gate 1's WEAK_PASS result, do not premise allocation on "fragmentation causally requires protection" without re-reading `gate1_study/GATE1_REPORT.md`'s caveats first.
+- **Allocation (Module, Prompt 7+):** per Gate 1's WEAK_PASS result, do not premise allocation on "fragmentation causally requires protection" without re-reading `gate1_study/GATE1_REPORT.md`'s caveats first.
 
 ## Usage
 
