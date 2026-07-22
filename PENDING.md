@@ -8,13 +8,16 @@ clean, mypy clean).
 
 ## Environment-blocked (not code defects)
 
-- **Docker build not verified end-to-end.** `docker build` could not complete
-  in the sandbox: pulls of `python:3.13-slim` / `ghcr.io/astral-sh/uv` from
-  container registries repeatedly stalled on network. The Dockerfile was fixed
-  (python 3.10 -> 3.13 to match `pyproject.toml` `requires-python >=3.12`, and
-  `pip install uv` instead of the ghcr.io image copy). **Action for user:** run
-  `docker build -t fairfuzzkv-codec-test .` on a machine with normal registry
-  access to confirm.
+_(none currently)_
+
+### Resolved: Docker build
+`docker build -t fairfuzzkv-codec-test .` now **succeeds end-to-end**, and the
+built image runs the CLI (`docker run --rm fairfuzzkv-codec-test inspect`
+outputs a valid config). Earlier failures were sandbox container-registry
+flakiness (pulls of `python:3.13-slim` / `ghcr.io/astral-sh/uv` timing out),
+not a Dockerfile defect. Fixes applied: base image `python:3.10-slim` ->
+`python:3.13-slim` (matches `requires-python >=3.12`), and `pip install uv`
+instead of the `ghcr.io` image copy.
 
 ## Deliberate heuristic ceilings (documented in code with `ponytail:` comments)
 
