@@ -9,6 +9,8 @@ We are actively building the infrastructure and baseline evaluation pipeline. Th
 > See [PENDING.md](PENDING.md) for the honest list of known gaps, deferred scope, and heuristic ceilings.
 > **Read [gate1_study/GATE1_REPORT.md](gate1_study/GATE1_REPORT.md) before building Allocation** - Gate 1 came back **WEAK_PASS**, not PASS: fragmentation shows only a small, confound-entangled effect on compression failure at this model scale.
 
+**Completed through Prompt 6.** Verification: 231/231 tests pass, `ruff` and `mypy` clean, all six prompt deliverables run end-to-end, Docker image builds and runs the CLI. Prompts 1-2 (grade-floor codec + honest byte accounting), 3 (Module 1: Unicode grouping), 4 (Module 2: fragility cohorts), 5 (Gate 1 causal test → WEAK_PASS), 6 (scalar quantization suite).
+
 ### What has been implemented so far:
 
 1. **Robust Execution & Configuration Infrastructure**

@@ -92,7 +92,7 @@ don't need packing.
   to claim the learned model generalizes. Re-run against a large multilingual
   corpus before relying on the calibrated model for allocation.
 
-## Deferred to later prompts (out of scope for Prompts 1-4)
+## Deferred to later prompts (out of scope through Prompt 6)
 
 - **Datasets** LongBench (Dataset 1) and PG-19 (Dataset 2): not integrated.
   Marked `(Pending)` in SPEC_TRACEABILITY.md; planned paths
@@ -114,11 +114,25 @@ don't need packing.
   - `decoder` - empty (full reconstruction path, later prompt)
   - `experiment_tracking` - empty
 
-## Resolved this session (was pending, now done)
+## Verification status (through Prompt 6)
+
+- **231/231 tests pass**, ruff clean, mypy clean (95 source files).
+- All six prompt deliverables run end-to-end: grade-floor demo
+  (`scripts/demo.py`), unicode grouping, fragility estimation, Gate 1 study
+  (reproducible from committed `gate1_study/predictions.jsonl`), scalar
+  quantization + real rate-distortion benchmark (`quantization_benchmark/`).
+- Docker build verified working earlier this session; no dependency changes
+  since Prompt 4, so still valid.
+- `code-review-graph` clean and current: 98 files / 495 nodes / 3523 edges,
+  0 errors.
+
+## Resolved earlier (was pending, now done)
 
 - transformers v5 `DynamicCache` capture break - fixed + tested (RISK R-02).
 - Matched-bit evaluator unit bug - fixed + tested.
 - TopK byte-accounting honesty bug - fixed + tested.
 - Demo false-success message, CLI fake evaluate score - fixed.
 - `code-review-graph` graph.db lock - resolved via MCP-server build tool
-  (RISK R-05); graph clean at 67 files / 288 nodes / 1757 edges.
+  (RISK R-05).
+- INT4 genuine packing (Prompt 6 `ScalarQuantCodec`), groupwise scale
+  storage bug (R-07), asymmetric int8 wraparound bug (R-08).
