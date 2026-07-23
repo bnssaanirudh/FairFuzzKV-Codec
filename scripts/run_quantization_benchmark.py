@@ -31,6 +31,7 @@ CONFIGS: List[Dict[str, Any]] = [
     {"name": "INT4-per_channel", "bits": 4, "granularity": Granularity.PER_CHANNEL, "symmetric": True, "group_size": None},
     {"name": "INT4-groupwise16", "bits": 4, "granularity": Granularity.GROUPWISE, "symmetric": True, "group_size": 16},
     {"name": "INT4-per_tensor", "bits": 4, "granularity": Granularity.PER_TENSOR, "symmetric": True, "group_size": None},
+    {"name": "LBG-dim2-K16", "is_vq": True, "vector_dim": 2, "num_clusters": 16, "granularity": VectorGranularity.PER_TENSOR, "policy": VectorFormationPolicy.CONTIGUOUS_DIM},
     {"name": "LBG-dim2-K256", "is_vq": True, "vector_dim": 2, "num_clusters": 256, "granularity": VectorGranularity.PER_TENSOR, "policy": VectorFormationPolicy.CONTIGUOUS_DIM},
     {"name": "LBG-dim4-K256", "is_vq": True, "vector_dim": 4, "num_clusters": 256, "granularity": VectorGranularity.PER_TENSOR, "policy": VectorFormationPolicy.CONTIGUOUS_DIM},
     {"name": "LBG-dim8-K256", "is_vq": True, "vector_dim": 8, "num_clusters": 256, "granularity": VectorGranularity.PER_TENSOR, "policy": VectorFormationPolicy.CONTIGUOUS_DIM},

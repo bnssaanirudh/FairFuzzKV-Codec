@@ -17,6 +17,7 @@ class VectorGranularity(enum.Enum):
     PER_TENSOR = "per_tensor"
     PER_LAYER = "per_layer"
     PER_HEAD = "per_head"
+    COHORT_CONDITIONED = "cohort_conditioned"
 
 class VectorQuantCodec(BaseCodec):
     def __init__(
@@ -41,9 +42,11 @@ class VectorQuantCodec(BaseCodec):
         self.seed = seed
         self.use_faiss = use_faiss
 
-    def encode_prefill(self, kv_cache: torch.Tensor) -> Tuple[bytes, Dict[str, Any]]:
+    def encode_prefill(self, kv_cache: torch.Tensor, cohort_labels: Optional[torch.Tensor] = None) -> Tuple[bytes, Dict[str, Any]]:
         if torch.isnan(kv_cache).any():
             raise ValueError("VectorQuantCodec cannot quantize a tensor containing NaN values")
+        if self.granularity == VectorGranularity.COHORT_CONDITIONED and cohort_labels is None:
+            raise ValueError("cohort_labels must be provided for COHORT_CONDITIONED granularity")
 
         num_layers = kv_cache.size(LAYER_DIM)
         num_heads = kv_cache.size(HEAD_DIM)
@@ -66,9 +69,12 @@ class VectorQuantCodec(BaseCodec):
         if self.granularity == VectorGranularity.PER_TENSOR:
             groups = [("global", None)]
         elif self.granularity == VectorGranularity.PER_LAYER:
-            groups = [(f"layer_{i}", (i, None)) for i in range(num_layers)]
+            groups = [(f"layer_{i}", {"layer": i}) for i in range(num_layers)]
         elif self.granularity == VectorGranularity.PER_HEAD:
-            groups = [(f"layer_{i}_head_{j}", (i, j)) for i in range(num_layers) for j in range(num_heads)]
+            groups = [(f"layer_{i}_head_{j}", {"layer": i, "head": j}) for i in range(num_layers) for j in range(num_heads)]
+        elif self.granularity == VectorGranularity.COHORT_CONDITIONED:
+            unique_cohorts = torch.unique(cohort_labels).tolist() if cohort_labels is not None else []
+            groups = [(f"cohort_{c}", {"cohort": c}) for c in unique_cohorts]
         else:
             raise ValueError(f"Unsupported granularity: {self.granularity}")
 
@@ -81,12 +87,22 @@ class VectorQuantCodec(BaseCodec):
             # Slice vectors
             if loc is None:
                 group_vecs = vectors
-            elif loc[1] is None:
-                layer_idx = loc[0]
-                group_vecs = vectors.select(LAYER_DIM, layer_idx).unsqueeze(LAYER_DIM)
-            else:
-                layer_idx, head_idx = loc
+            elif "head" in loc:
+                layer_idx, head_idx = loc["layer"], loc["head"]
                 group_vecs = vectors.select(LAYER_DIM, layer_idx).unsqueeze(LAYER_DIM).select(HEAD_DIM, head_idx).unsqueeze(HEAD_DIM)
+            elif "layer" in loc:
+                layer_idx = loc["layer"]
+                group_vecs = vectors.select(LAYER_DIM, layer_idx).unsqueeze(LAYER_DIM)
+            elif "cohort" in loc:
+                # Assuming cohort_labels is shaped [seq_len] and applies to all layers/heads
+                # vectors shape: [layers, batch, heads, seq, sub_dim, vector_dim]
+                c_idx = loc["cohort"]
+                mask = (cohort_labels == c_idx)
+                # Select only the sequence positions matching the cohort
+                # vectors: [layers, batch, heads, seq, sub_dim, vector_dim]
+                group_vecs = vectors[:, :, :, mask, :, :]
+            else:
+                group_vecs = vectors
                 
             group_vecs_flat = group_vecs.reshape(-1, self.vector_dim)
             if group_vecs_flat.shape[0] == 0:
@@ -186,6 +202,13 @@ class VectorQuantCodec(BaseCodec):
                 # PER_LAYER: key format is layer_{i}
                 l = int(key.split("_")[1])
                 reconstructed_vectors.select(LAYER_DIM, l).copy_(group_recon.squeeze(LAYER_DIM))
+            elif "cohort" in key:
+                # COHORT_CONDITIONED: key format is cohort_{c}
+                # Since decoding requires the original cohort_labels, we would need to pass them to decode()
+                # or store them in metadata. The prompt says "store indices", but cohort labels 
+                # are a property of the input text, requiring Fragility Estimator to run first.
+                # For this implementation, we assume `meta["cohort_labels"]` could be passed via kwargs.
+                raise NotImplementedError("Decoding COHORT_CONDITIONED requires cohort labels at decode time.")
             else:
                 # PER_TENSOR
                 reconstructed_vectors.copy_(group_recon)
