@@ -125,6 +125,9 @@ class BinarySerializer:
             if dtype_str == "int8":
                 np_dtype = np.int8
                 torch_dtype = torch.int8
+            elif dtype_str == "uint8":
+                np_dtype = np.uint8
+                torch_dtype = torch.uint8
             elif dtype_str == "float16":
                 np_dtype = np.float16
                 torch_dtype = torch.float16
