@@ -87,11 +87,11 @@ def test_int4_is_genuinely_packed_two_per_byte():
     data8_bytes = meta8["accountant_report"]["components"]["tensor_data_grp8b_0_data"]
     data4_bytes = meta4["accountant_report"]["components"]["tensor_data_grp4b_0_data"]
 
-    # data8_bytes includes an 8-byte length prefix (see binary_serializer.py);
+    # data8_bytes includes a 13-byte name prefix (1 for len, 12 for "grp8b_0_data");
     # the real packed payload is (num_elements) for int8 and ceil(n/2) for int4.
     num_elements = K.numel()
-    assert data8_bytes - 8 == num_elements
-    assert data4_bytes - 8 == (num_elements + 1) // 2
+    assert data8_bytes - 13 == num_elements
+    assert data4_bytes - 13 == (num_elements + 1) // 2
     assert data4_bytes < data8_bytes / 1.9  # genuinely ~half, not just "smaller"
 
 

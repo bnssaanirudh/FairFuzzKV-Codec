@@ -49,18 +49,19 @@ def write_dataset(groups: List[MinPairGroup], card: DatasetCard, output_dir: Uni
     output_dir.mkdir(parents=True, exist_ok=True)
 
     groups_path = output_dir / "groups.jsonl"
-    with open(groups_path, "w") as f:
+    with open(groups_path, "w", encoding="utf-8") as f:
         for g in groups:
             f.write(g.model_dump_json() + "\n")
 
     card_path = output_dir / "dataset_card.json"
-    card_path.write_text(card.model_dump_json(indent=2))
+    with open(card_path, "w", encoding="utf-8") as f:
+        f.write(card.model_dump_json(indent=2))
 
 
 def load_dataset(input_dir: Union[str, Path]) -> List[MinPairGroup]:
     input_dir = Path(input_dir)
     groups = []
-    with open(input_dir / "groups.jsonl") as f:
+    with open(input_dir / "groups.jsonl", encoding="utf-8") as f:
         for line in f:
             if line.strip():
                 groups.append(MinPairGroup.model_validate_json(line))

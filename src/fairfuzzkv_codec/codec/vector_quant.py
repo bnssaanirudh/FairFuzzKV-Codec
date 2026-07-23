@@ -8,6 +8,7 @@ from fairfuzzkv_codec.quantization.vector_formation import VectorFormationPolicy
 from fairfuzzkv_codec.quantization.lbg import train_lbg
 from fairfuzzkv_codec.quantization.nearest_codeword import NearestCodewordEncoder
 from fairfuzzkv_codec.quantization.packing import pack_int4
+from fairfuzzkv_codec.metadata_coding.entropy import EntropyEncoder
 
 # KV tensor shape convention: [layers, batch, heads, seq_len, head_dim].
 LAYER_DIM = 0
@@ -126,11 +127,15 @@ class VectorQuantCodec(BaseCodec):
                 metadata[f"{key}_indices_shape"] = [packed.numel()]
                 metadata[f"{key}_num_elements"] = indices.numel()
             elif bits_per_index == 8:
-                packed = indices.to(torch.uint8)
+                # Entropy code using Huffman
+                import numpy as np
+                entropy_bytes = EntropyEncoder.encode_huffman(indices.tolist())
+                packed = torch.from_numpy(np.frombuffer(entropy_bytes, dtype=np.uint8).copy())
                 tensors[f"{key}_indices"] = packed
                 metadata[f"{key}_indices_dtype"] = "uint8"
                 metadata[f"{key}_indices_shape"] = [packed.numel()]
                 metadata[f"{key}_num_elements"] = indices.numel()
+                metadata[f"{key}_is_huffman"] = True
             else:
                 packed = indices.to(torch.int16) # we don't pack int16 specifically in packing.py
                 tensors[f"{key}_indices"] = packed
@@ -186,6 +191,10 @@ class VectorQuantCodec(BaseCodec):
             if bits_per_index == 4:
                 from fairfuzzkv_codec.quantization.packing import unpack_int4
                 indices = unpack_int4(packed_indices, num_elements, signed=False).to(torch.long)
+            elif meta.get(f"{key}_is_huffman"):
+                entropy_bytes = packed_indices.cpu().numpy().tobytes()
+                indices_list = EntropyEncoder.decode_huffman(entropy_bytes)
+                indices = torch.tensor(indices_list, dtype=torch.long, device=device)
             else:
                 indices = packed_indices.to(torch.long)
                 

@@ -2,14 +2,14 @@
 
 FairFuzzKV-Codec is a research project for memory-conscious compression of Key-Value (KV) caches in Large Language Models.
 
-## Current Project Status: Scalar Quantization Suite Complete (Prompts 1-6)
+## Current Project Status: Pruning, Repair, and Allocation Suites Complete (Prompts 1-7)
 
-We are actively building the infrastructure and baseline evaluation pipeline. The repository has completed the **Vertical Skeleton Initialization**, the **Grade-Floor Baseline Gate**, the **Unicode-Aware Group Mapper (Module 1)**, the **Tokenizer Fragility Estimator & Cohort Builder (Module 2)**, the **FragKV-MinPairs Gate 1 Causal Test (Prompt 5)**, and the **Scalar Quantization Suite (Prompt 6)**.
+We are actively building the infrastructure and baseline evaluation pipeline. The repository has completed the **Vertical Skeleton Initialization**, the **Grade-Floor Baseline Gate**, the **Unicode-Aware Group Mapper (Module 1)**, the **Tokenizer Fragility Estimator & Cohort Builder (Module 2)**, the **FragKV-MinPairs Gate 1 Causal Test (Prompt 5)**, the **Scalar Quantization Suite (Prompt 6)**, and now the **Semantic Pruning & Repair Layer** alongside the **Per-Cohort Distortion Calibration & Optimal Allocation (Prompt 7)**.
 
 > See [PENDING.md](PENDING.md) for the honest list of known gaps, deferred scope, and heuristic ceilings.
 > **Read [gate1_study/GATE1_REPORT.md](gate1_study/GATE1_REPORT.md) before building Allocation** - Gate 1 came back **WEAK_PASS**, not PASS: fragmentation shows only a small, confound-entangled effect on compression failure at this model scale.
 
-**Completed through Prompt 6.** Verification: 231/231 tests pass, `ruff` and `mypy` clean, all six prompt deliverables run end-to-end, Docker image builds and runs the CLI. Prompts 1-2 (grade-floor codec + honest byte accounting), 3 (Module 1: Unicode grouping), 4 (Module 2: fragility cohorts), 5 (Gate 1 causal test → WEAK_PASS), 6 (scalar quantization suite).
+**Completed through Prompt 7.** Verification: All unit tests (`tests/pruning/`, `tests/allocation/`, `tests/codec/`, etc.) cleanly pass. Prompts 1-2 (grade-floor codec + honest byte accounting), 3 (Module 1: Unicode grouping), 4 (Module 2: fragility cohorts), 5 (Gate 1 causal test → WEAK_PASS), 6 (scalar quantization suite), 64 (semantic pruning and bounds-tested repair layer), and 71 (optimal discrete budget allocation).
 
 ### What has been implemented so far:
 
@@ -65,8 +65,20 @@ We are actively building the infrastructure and baseline evaluation pipeline. Th
    - Two real bugs caught and fixed during development via the benchmark run itself, not just unit tests — see RISK_REGISTER R-07/R-08.
    - Fully standalone: no dependency on fragility cohorts, LBG/vector quantization, or fairness allocation, per this prompt's own acceptance gate.
 
+10. **Prompt 64 — Tokenizer-Aware Semantic Pruning & Repair Layer** (`fairfuzzkv_codec.pruning`)
+    - Implemented strictly-bounded baseline selectors (`RecencySelector`, `TopAttentionMassSelector`, `TopKScoreSelector`) wrapped by a `GroupAwareSelector` using precise aggregation rules (`SUM`, `MAX`) to ensure unitary structural eviction.
+    - Built the `RepairLayer` which conservatively reintroduces evicted high-value groups by swapping low-value retained groups, strictly enforcing the mathematical eviction mass limit: `p_E_repair <= p_E_0 + delta`.
+    - Integrated `BoundValidator` and explicitly added Claim C-16 into `CLAIMS_LEDGER.md` forbidding end-to-end global output guarantees and testing the assumptions mathematically at a local, per-head level instead.
+    - Designed 4 adversarial tests targeting concentrated attention, large value norms, zero-attention group swaps, and threshold rounding ties.
+
+11. **Prompt 71 — Per-Cohort Distortion Calibration & Optimal Allocation** (`fairfuzzkv_codec.allocation`)
+    - Developed `calibration.py` capable of sweeping scalar and LBG codebook variants to extract strictly empirical `(b, D(b))` distortion curves per cohort.
+    - Added `ExponentialCurveFitter` via log-linear regression to parameterize decay bounds, actively evaluating $R^2$ and rigidly falling back to a non-parametric `MonotoneInterpolator` when noisy.
+    - Implemented a rigorous **`ExactAllocator`** (DP-based Multiple-Choice Knapsack integer solver) for small exact bounds, alongside a **`GreedyAllocator`** (water-filling) for scalable production. Validated strict marginal optimality gaps between them.
+    - The `Orchestrator` securely manages budget infeasibilities, enforced minimum levels, fixed metadata overheads, and gracefully handles 0-count edge cases.
+
 ### Next Steps:
-- **Allocation (Module, Prompt 7+):** per Gate 1's WEAK_PASS result, do not premise allocation on "fragmentation causally requires protection" without re-reading `gate1_study/GATE1_REPORT.md`'s caveats first.
+- **Allocation/Repair Evaluation:** Integrate the newly-completed Pruning Repair logic and Optimal Cohort Allocation into the Gate 2 control condition loop to directly measure real-world performance improvements downstream (Prompt 7).
 
 ## Usage
 

@@ -42,6 +42,7 @@ class GroupRecord(BaseModel):
     token_count: int = 0
     is_special: bool = False
     alignment_confidence: float = 1.0
+    fragility_score: float = 0.0
 
 
 class QuarantineRecord(BaseModel):

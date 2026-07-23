@@ -189,6 +189,12 @@ class ScalarQuantCodec(BaseCodec):
             layer_idx_tensor = torch.tensor(layer_indices, dtype=torch.long, device=device)
             output.index_copy_(LAYER_DIM, layer_idx_tensor, recon)
 
+        metadata["diagnostics"] = {
+            "completeness_ratio": 1.0,  # Scalar quantization retains all tokens
+            "reconstructed_tokens": output.size(3),
+            "total_tokens": output.size(3)
+        }
+
         return output
 
     def encode_decode_step(self, new_token_kv: torch.Tensor, current_state: Any) -> Tuple[bytes, torch.Tensor, Any]:

@@ -1,10 +1,10 @@
 import struct
 import math
+import json
+import numpy as np
 from typing import Dict, Any, Tuple
 import torch
-
-MAGIC_BYTES = b"FFKV"
-VERSION = 1
+from fairfuzzkv_codec.codec.format_v1 import FairFuzzKVWriter, FairFuzzKVReader
 
 class ByteAccountant:
     """Accounts for logical bits vs serialized size overhead."""
@@ -37,103 +37,86 @@ class ByteAccountant:
         }
 
 class BinarySerializer:
-    """Strict binary layout serializer for quantized/pruned KV tensors."""
+    """Strict binary layout serializer for quantized/pruned KV tensors.
+    Now wraps the robust Format V1 stream."""
     
+    SECTION_METADATA = 1
+    SECTION_TENSOR = 2
+
     @staticmethod
     def serialize(config_hash: str, tensors: Dict[str, torch.Tensor], metadata: Dict[str, Any]) -> Tuple[bytes, ByteAccountant]:
         """
         Serialize tensors and metadata to a binary format.
-        Tensors should be CPU tensors, properly scaled/quantized.
         """
         accountant = ByteAccountant()
+        writer = FairFuzzKVWriter(config_hash)
         
-        # 1. Header (Magic (4), Version (2), Config Hash len (1) + bytes)
-        hash_bytes = config_hash.encode("utf-8")
-        header = struct.pack(f"<4sHB{len(hash_bytes)}s", MAGIC_BYTES, VERSION, len(hash_bytes), hash_bytes)
-        accountant.add_component("header", len(header), len(header) * 8)
-        
-        # 2. Metadata (JSON serialized for simplicity here, but counted as header overhead)
-        import json
+        # 1. Metadata Section
         meta_bytes = json.dumps(metadata).encode("utf-8")
-        meta_header = struct.pack("<I", len(meta_bytes))
-        accountant.add_component("metadata", len(meta_header) + len(meta_bytes), (len(meta_header) + len(meta_bytes)) * 8)
+        writer.add_section(1, meta_bytes)
         
-        # 3. Tensors
-        tensor_bytes_list = []
+        # Calculate exactly the header overhead of Format V1
+        # Magic(4) + Version(1) + Endian(4) + HashLen(4) + Hash(H) + NumSec(4) + DirOffset(8)
+        # = 25 + H bytes. Plus 22 bytes per section.
+        hash_bytes = config_hash.encode("utf-8")
+        num_sections = 1 + len(tensors)
+        header_overhead = 25 + len(hash_bytes) + 22 * num_sections
+        accountant.add_component("format_v1_overhead", header_overhead, header_overhead * 8)
+        accountant.add_component("metadata", len(meta_bytes), len(meta_bytes) * 8)
+        
+        # Tensors sections
         for name, tensor in tensors.items():
-            # Name
             name_bytes = name.encode("utf-8")
-            tensor_bytes_list.append(struct.pack(f"<B{len(name_bytes)}s", len(name_bytes), name_bytes))
-            accountant.add_component(f"tensor_header_{name}", 1 + len(name_bytes), (1 + len(name_bytes)) * 8)
-            
-            # Data
             t_bytes = tensor.cpu().numpy().tobytes()
-            tensor_bytes_list.append(struct.pack("<Q", len(t_bytes))) # Size
-            tensor_bytes_list.append(t_bytes)
+            # We pack the name length and name string, then the raw bytes.
+            payload = struct.pack(f"<B{len(name_bytes)}s", len(name_bytes), name_bytes) + t_bytes
+            writer.add_section(BinarySerializer.SECTION_TENSOR, payload)
             
-            # Assuming standard byte-aligned types for the baseline (int8, float16)
-            # Logical bits depend on the type.
             logical_bits = tensor.numel() * (tensor.element_size() * 8)
-            # If INT4, it's packed in INT8 usually, so logical bits is half. We handle that logic outside.
             if metadata.get(f"{name}_logical_bits_per_element"):
                 logical_bits = int(tensor.numel() * metadata[f"{name}_logical_bits_per_element"])
                 
-            accountant.add_component(f"tensor_data_{name}", 8 + len(t_bytes), 64 + logical_bits)
+            # Previously this was `8 + len(t_bytes)`. Now the overhead inside the payload is the name string.
+            accountant.add_component(f"tensor_data_{name}", len(payload), 8 + len(name_bytes)*8 + logical_bits)
             
-        final_bytes = header + meta_header + meta_bytes + b"".join(tensor_bytes_list)
+        final_bytes = writer.finalize()
         return final_bytes, accountant
 
     @staticmethod
     def deserialize(data: bytes) -> Tuple[str, Dict[str, Any], Dict[str, torch.Tensor]]:
         """Deserialize the binary format back into config hash, metadata, and tensors."""
-        offset = 0
-        
-        # Header
-        magic, version, hash_len = struct.unpack_from("<4sHB", data, offset)
-        offset += 7
-        config_hash = struct.unpack_from(f"<{hash_len}s", data, offset)[0].decode("utf-8")
-        offset += hash_len
-        
-        assert magic == MAGIC_BYTES, "Invalid magic bytes"
+        reader = FairFuzzKVReader(data)
+        config_hash = reader.config_hash
         
         # Metadata
-        meta_len = struct.unpack_from("<I", data, offset)[0]
-        offset += 4
-        import json
-        metadata = json.loads(struct.unpack_from(f"<{meta_len}s", data, offset)[0].decode("utf-8"))
-        offset += meta_len
+        meta_sections = reader.get_sections(BinarySerializer.SECTION_METADATA)
+        if not meta_sections:
+            raise ValueError("Missing metadata section")
+        metadata = json.loads(meta_sections[0].decode("utf-8"))
         
         # Tensors
         tensors = {}
-        while offset < len(data):
-            name_len = struct.unpack_from("<B", data, offset)[0]
-            offset += 1
-            name = struct.unpack_from(f"<{name_len}s", data, offset)[0].decode("utf-8")
-            offset += name_len
+        for t_payload in reader.get_sections(BinarySerializer.SECTION_TENSOR):
+            name_len = struct.unpack_from("<B", t_payload, 0)[0]
+            name = struct.unpack_from(f"<{name_len}s", t_payload, 1)[0].decode("utf-8")
+            t_bytes = t_payload[1 + name_len:]
             
-            t_len = struct.unpack_from("<Q", data, offset)[0]
-            offset += 8
-            t_bytes = data[offset:offset+t_len]
-            offset += t_len
-            
-            # Determine shape and dtype from metadata
             shape = metadata[f"{name}_shape"]
             dtype_str = metadata[f"{name}_dtype"]
             
-            import numpy as np
             np_dtype: Any
             if dtype_str == "int8":
-                np_dtype = np.int8
-                torch_dtype = torch.int8
+                np_dtype, torch_dtype = np.int8, torch.int8
             elif dtype_str == "uint8":
-                np_dtype = np.uint8
-                torch_dtype = torch.uint8
+                np_dtype, torch_dtype = np.uint8, torch.uint8
             elif dtype_str == "float16":
-                np_dtype = np.float16
-                torch_dtype = torch.float16
+                np_dtype, torch_dtype = np.float16, torch.float16
             elif dtype_str == "float32":
-                np_dtype = np.float32
-                torch_dtype = torch.float32
+                np_dtype, torch_dtype = np.float32, torch.float32
+            elif dtype_str == "int32":
+                np_dtype, torch_dtype = np.int32, torch.int32
+            elif dtype_str == "int64":
+                np_dtype, torch_dtype = np.int64, torch.int64
             else:
                 raise ValueError(f"Unsupported deserialization dtype: {dtype_str}")
                 
