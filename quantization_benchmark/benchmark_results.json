@@ -4,124 +4,196 @@
       "series_name": "K",
       "config": "INT8-per_channel",
       "bits_per_element": 8.09743923611111,
-      "mse": 0.012937073595821857,
-      "normalized_l2": 0.011747133977120343,
-      "cosine_drift": 3.898143768310547e-05,
-      "attention_output_mse": 0.0005450155003927648
+      "mse": 0.012937099672853947,
+      "normalized_l2": 0.011747074803492592,
+      "cosine_drift": 5.1975250244140625e-05,
+      "attention_output_mse": 0.0005239772144705057
     },
     {
       "series_name": "V",
       "config": "INT8-per_channel",
       "bits_per_element": 8.09743923611111,
-      "mse": 0.00031420247978530824,
-      "normalized_l2": 0.019551195050995056,
-      "cosine_drift": 0.00019049644470214844
+      "mse": 0.0003142025670967996,
+      "normalized_l2": 0.01955121166108501,
+      "cosine_drift": 0.0001900792121887207
     },
     {
       "series_name": "K",
       "config": "INT8-per_tensor",
       "bits_per_element": 8.059461805555555,
-      "mse": 0.23420566320419312,
-      "normalized_l2": 0.04998199613400244,
-      "cosine_drift": 0.0012431144714355469,
-      "attention_output_mse": 0.009698047302663326
+      "mse": 0.23420581221580505,
+      "normalized_l2": 0.049981630446048635,
+      "cosine_drift": 0.0012465715408325195,
+      "attention_output_mse": 0.009722108952701092
     },
     {
       "series_name": "V",
       "config": "INT8-per_tensor",
       "bits_per_element": 8.059461805555555,
-      "mse": 0.0008005560957826674,
-      "normalized_l2": 0.03120788389667968,
-      "cosine_drift": 0.00047963857650756836
+      "mse": 0.0008005546987988055,
+      "normalized_l2": 0.03120789654038425,
+      "cosine_drift": 0.0004864931106567383
     },
     {
       "series_name": "K",
       "config": "INT4-per_channel",
       "bits_per_element": 4.097439236111111,
-      "mse": 1.6080158948898315,
-      "normalized_l2": 0.13096611686825385,
-      "cosine_drift": 0.008530795574188232,
-      "attention_output_mse": 0.053113117814064026
+      "mse": 1.6080163717269897,
+      "normalized_l2": 0.13096530935041573,
+      "cosine_drift": 0.008540213108062744,
+      "attention_output_mse": 0.05007047578692436
     },
     {
       "series_name": "V",
       "config": "INT4-per_channel",
       "bits_per_element": 4.097366898148148,
-      "mse": 0.08753009885549545,
-      "normalized_l2": 0.3263223374677102,
-      "cosine_drift": 0.05100017786026001
+      "mse": 0.08753006905317307,
+      "normalized_l2": 0.3263226059626824,
+      "cosine_drift": 0.05099749565124512
     },
     {
       "series_name": "K",
       "config": "INT4-groupwise16",
       "bits_per_element": 4.060980902777778,
-      "mse": 5.323794364929199,
-      "normalized_l2": 0.23830034937129393,
-      "cosine_drift": 0.02840721607208252,
-      "attention_output_mse": 0.06524676829576492
+      "mse": 5.323795795440674,
+      "normalized_l2": 0.2382988159096601,
+      "cosine_drift": 0.02841508388519287,
+      "attention_output_mse": 0.06530251353979111
     },
     {
       "series_name": "V",
       "config": "INT4-groupwise16",
       "bits_per_element": 4.060980902777778,
-      "mse": 0.15495920181274414,
-      "normalized_l2": 0.43418746330221325,
-      "cosine_drift": 0.08994674682617188
+      "mse": 0.15495902299880981,
+      "normalized_l2": 0.4341872475437213,
+      "cosine_drift": 0.08994400501251221
     },
     {
       "series_name": "K",
       "config": "INT4-per_tensor",
       "bits_per_element": 4.059461805555555,
-      "mse": 6.863291263580322,
-      "normalized_l2": 0.27057003295363335,
-      "cosine_drift": 0.03619354963302612,
-      "attention_output_mse": 0.06309068202972412
+      "mse": 6.86329460144043,
+      "normalized_l2": 0.27056859294941227,
+      "cosine_drift": 0.036201655864715576,
+      "attention_output_mse": 0.06218459829688072
     },
     {
       "series_name": "V",
       "config": "INT4-per_tensor",
       "bits_per_element": 4.059461805555555,
-      "mse": 0.18515647947788239,
-      "normalized_l2": 0.47461133115303394,
-      "cosine_drift": 0.10814660787582397
+      "mse": 0.18515640497207642,
+      "normalized_l2": 0.4746112247956184,
+      "cosine_drift": 0.10813659429550171
+    },
+    {
+      "series_name": "K",
+      "config": "LBG-dim2-K256",
+      "bits_per_element": 4.180700231481482,
+      "mse": 0.17323048412799835,
+      "normalized_l2": 0.04298564714397507,
+      "cosine_drift": 0.0009046792984008789,
+      "attention_output_mse": 0.005413713399320841
+    },
+    {
+      "series_name": "V",
+      "config": "LBG-dim2-K256",
+      "bits_per_element": 4.180700231481482,
+      "mse": 0.010207416489720345,
+      "normalized_l2": 0.11143631560573666,
+      "cosine_drift": 0.006228387355804443
+    },
+    {
+      "series_name": "K",
+      "config": "LBG-dim4-K256",
+      "bits_per_element": 2.3288483796296298,
+      "mse": 0.7563452124595642,
+      "normalized_l2": 0.08981963148980172,
+      "cosine_drift": 0.004022836685180664,
+      "attention_output_mse": 0.028945287689566612
+    },
+    {
+      "series_name": "V",
+      "config": "LBG-dim4-K256",
+      "bits_per_element": 2.3288483796296298,
+      "mse": 0.09752339124679565,
+      "normalized_l2": 0.34444755858007964,
+      "cosine_drift": 0.06119340658187866
+    },
+    {
+      "series_name": "K",
+      "config": "LBG-dim8-K256",
+      "bits_per_element": 1.625072337962963,
+      "mse": 1.2976514101028442,
+      "normalized_l2": 0.11764959102484558,
+      "cosine_drift": 0.006927907466888428,
+      "attention_output_mse": 0.05470483750104904
+    },
+    {
+      "series_name": "V",
+      "config": "LBG-dim8-K256",
+      "bits_per_element": 1.625072337962963,
+      "mse": 0.2503257393836975,
+      "normalized_l2": 0.5518507631977186,
+      "cosine_drift": 0.16605669260025024
     }
   ],
   "task_accuracy": [
     {
       "series_name": "task",
       "config": "INT8-per_channel",
-      "bits_per_element": 8.061791887796783,
+      "bits_per_element": 8.06177906017312,
       "accuracy": 0.78,
       "task_distortion": 0.21999999999999997
     },
     {
       "series_name": "task",
       "config": "INT8-per_tensor",
-      "bits_per_element": 8.03779630940315,
+      "bits_per_element": 8.037785148688865,
       "accuracy": 0.84,
       "task_distortion": 0.16000000000000003
     },
     {
       "series_name": "task",
       "config": "INT4-per_channel",
-      "bits_per_element": 4.061780962158434,
+      "bits_per_element": 4.061752199708483,
       "accuracy": 0.18,
       "task_distortion": 0.8200000000000001
     },
     {
       "series_name": "task",
       "config": "INT4-groupwise16",
-      "bits_per_element": 4.038867079077615,
+      "bits_per_element": 4.0388213661022885,
       "accuracy": 0.08,
       "task_distortion": 0.92
     },
     {
       "series_name": "task",
       "config": "INT4-per_tensor",
-      "bits_per_element": 4.037802443866737,
+      "bits_per_element": 4.037796694407863,
       "accuracy": 0.06,
       "task_distortion": 0.94
+    },
+    {
+      "series_name": "task",
+      "config": "LBG-dim2-K256",
+      "bits_per_element": 4.114383704700669,
+      "accuracy": 0.36,
+      "task_distortion": 0.64
+    },
+    {
+      "series_name": "task",
+      "config": "LBG-dim4-K256",
+      "bits_per_element": 2.207932541333766,
+      "accuracy": 0.2,
+      "task_distortion": 0.8
+    },
+    {
+      "series_name": "task",
+      "config": "LBG-dim8-K256",
+      "bits_per_element": 1.39503070805795,
+      "accuracy": 0.1,
+      "task_distortion": 0.9
     }
   ],
-  "elapsed_seconds": 144.6488540172577
+  "elapsed_seconds": 780.6999459266663
 }

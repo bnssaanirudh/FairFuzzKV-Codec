@@ -17,6 +17,8 @@ from fairfuzzkv_codec.codec.scalar_quant import ScalarQuantCodec  # noqa: E402
 from fairfuzzkv_codec.dashboard.plots import plot_rate_distortion_curves  # noqa: E402
 from fairfuzzkv_codec.quantization.metrics import compute_distortion  # noqa: E402
 from fairfuzzkv_codec.quantization.scales import Granularity  # noqa: E402
+from fairfuzzkv_codec.codec.vector_quant import VectorQuantCodec, VectorGranularity  # noqa: E402
+from fairfuzzkv_codec.quantization.vector_formation import VectorFormationPolicy  # noqa: E402
 
 MODEL_NAME = "Qwen/Qwen2.5-0.5B"
 
@@ -29,6 +31,9 @@ CONFIGS: List[Dict[str, Any]] = [
     {"name": "INT4-per_channel", "bits": 4, "granularity": Granularity.PER_CHANNEL, "symmetric": True, "group_size": None},
     {"name": "INT4-groupwise16", "bits": 4, "granularity": Granularity.GROUPWISE, "symmetric": True, "group_size": 16},
     {"name": "INT4-per_tensor", "bits": 4, "granularity": Granularity.PER_TENSOR, "symmetric": True, "group_size": None},
+    {"name": "LBG-dim2-K256", "is_vq": True, "vector_dim": 2, "num_clusters": 256, "granularity": VectorGranularity.PER_TENSOR, "policy": VectorFormationPolicy.CONTIGUOUS_DIM},
+    {"name": "LBG-dim4-K256", "is_vq": True, "vector_dim": 4, "num_clusters": 256, "granularity": VectorGranularity.PER_TENSOR, "policy": VectorFormationPolicy.CONTIGUOUS_DIM},
+    {"name": "LBG-dim8-K256", "is_vq": True, "vector_dim": 8, "num_clusters": 256, "granularity": VectorGranularity.PER_TENSOR, "policy": VectorFormationPolicy.CONTIGUOUS_DIM},
 ]
 
 
@@ -47,14 +52,18 @@ def benchmark_kv_distortion(output_dir: Path) -> List[Dict[str, Any]]:
 
     records = []
     for cfg in CONFIGS:
-        codec_k = ScalarQuantCodec(
-            "bench", tensor_name="k", granularity=cfg["granularity"], symmetric=cfg["symmetric"],
-            group_size=cfg["group_size"], default_bits=cfg["bits"],
-        )
-        codec_v = ScalarQuantCodec(
-            "bench", tensor_name="v", granularity=cfg["granularity"], symmetric=cfg["symmetric"],
-            group_size=cfg["group_size"], default_bits=cfg["bits"],
-        )
+        if cfg.get("is_vq"):
+            codec_k = VectorQuantCodec("bench", tensor_name="k", vector_dim=cfg["vector_dim"], num_clusters=cfg["num_clusters"], granularity=cfg["granularity"], policy=cfg["policy"])
+            codec_v = VectorQuantCodec("bench", tensor_name="v", vector_dim=cfg["vector_dim"], num_clusters=cfg["num_clusters"], granularity=cfg["granularity"], policy=cfg["policy"])
+        else:
+            codec_k = ScalarQuantCodec(
+                "bench", tensor_name="k", granularity=cfg["granularity"], symmetric=cfg["symmetric"],
+                group_size=cfg["group_size"], default_bits=cfg["bits"],
+            )
+            codec_v = ScalarQuantCodec(
+                "bench", tensor_name="v", granularity=cfg["granularity"], symmetric=cfg["symmetric"],
+                group_size=cfg["group_size"], default_bits=cfg["bits"],
+            )
 
         stream_k, meta_k = codec_k.encode_prefill(K)
         recon_k = codec_k.decode(stream_k, meta_k, tuple(meta_k["full_shape"]), K.dtype, "cpu")
@@ -86,14 +95,18 @@ def benchmark_task_accuracy(output_dir: Path, num_groups: int = 20) -> List[Dict
 
     records = []
     for cfg in CONFIGS:
-        codec_k = ScalarQuantCodec(
-            "bench-task", tensor_name="k", granularity=cfg["granularity"], symmetric=cfg["symmetric"],
-            group_size=cfg["group_size"], default_bits=cfg["bits"],
-        )
-        codec_v = ScalarQuantCodec(
-            "bench-task", tensor_name="v", granularity=cfg["granularity"], symmetric=cfg["symmetric"],
-            group_size=cfg["group_size"], default_bits=cfg["bits"],
-        )
+        if cfg.get("is_vq"):
+            codec_k = VectorQuantCodec("bench-task", tensor_name="k", vector_dim=cfg["vector_dim"], num_clusters=cfg["num_clusters"], granularity=cfg["granularity"], policy=cfg["policy"])
+            codec_v = VectorQuantCodec("bench-task", tensor_name="v", vector_dim=cfg["vector_dim"], num_clusters=cfg["num_clusters"], granularity=cfg["granularity"], policy=cfg["policy"])
+        else:
+            codec_k = ScalarQuantCodec(
+                "bench-task", tensor_name="k", granularity=cfg["granularity"], symmetric=cfg["symmetric"],
+                group_size=cfg["group_size"], default_bits=cfg["bits"],
+            )
+            codec_v = ScalarQuantCodec(
+                "bench-task", tensor_name="v", granularity=cfg["granularity"], symmetric=cfg["symmetric"],
+                group_size=cfg["group_size"], default_bits=cfg["bits"],
+            )
 
         correct = 0
         total = 0
