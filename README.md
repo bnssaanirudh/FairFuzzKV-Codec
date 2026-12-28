@@ -2,7 +2,11 @@
 
 FairFuzzKV-Codec is a research project for memory-conscious compression of Key-Value (KV) caches in Large Language Models.
 
-## Current Project Status: Allocator Baseline Complete (Prompts 1-10)
+## Paper 1 research validation — December 28, 2026
+
+The separate [P1 research checkpoint](research/p1/README.md) now contains all five standalone experiment notebooks and audited aggregate evidence (13,138 successful records, including calibration and repeated conditions; not independent samples). P1A–C are complete pilots, P1D is partial (5,983/12,096), and P1E completed 450 core systems measurements with 100 unavailable optional competitor conditions. The evidence supports a sensitivity-aware asymmetric precision hypothesis, but the original fragmentation causal gate remains unproven. The packed device-resident reference reduces prefix storage, not peak memory or inference latency. See the checkpoint for model-specific results, limitations, and remaining tasks.
+
+## Existing package development status: Allocator Baseline Complete (Prompts 1-10)
 
 We are actively building the infrastructure and baseline evaluation pipeline. The repository has completed the **Vertical Skeleton Initialization**, the **Grade-Floor Baseline Gate**, the **Unicode-Aware Group Mapper (Module 1)**, the **Tokenizer Fragility Estimator & Cohort Builder (Module 2)**, the **FragKV-MinPairs Gate 1 Causal Test**, the **Scalar Quantization Suite**, the **Semantic Pruning & Repair Layer**, and now the **Distortion Calibration and Aggregate Rate-Distortion Allocator (Prompt 10)**.
 
