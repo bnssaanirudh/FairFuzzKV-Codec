@@ -1,0 +1,420 @@
+{
+  "A": {
+    "source_archive": "V3_P1A_scientific_validation_f56b3e1df9ecce6f.zip",
+    "source_sha256": "9e656f3b075faedff9ac31192acba50b2eece427288aba39eef4ce9696b6cd0e",
+    "release_archive": "P1A_numeric_records.zip",
+    "release_sha256": "4d11c9e17cea3020ba979d8268b06952b667dc3ddad4cdd9db14f73db3df49f8",
+    "members": {
+      "paired_results.jsonl": {
+        "rows": 720,
+        "status": {
+          "ok": 720
+        },
+        "sha256": "53dec6583e5d9bff3c5290d3e72c9c33a1993ebefb5f85d1282f2b28dd2d433e",
+        "fields": [
+          "bpe",
+          "codec",
+          "context_tokens",
+          "correct",
+          "decode_s",
+          "encode_s",
+          "first_logit_mse",
+          "first_token_kl",
+          "fragmentation",
+          "group",
+          "id",
+          "kv_mse",
+          "nll",
+          "nll_regret",
+          "physical_bytes",
+          "script",
+          "serialized",
+          "task",
+          "variant"
+        ]
+      },
+      "regional_probes.jsonl": {
+        "rows": 288,
+        "status": {
+          "ok": 288
+        },
+        "sha256": "7584949729779b5f7964c870fba9b67ae1b88e377a51a3d90c5edef2742bdba1",
+        "fields": [
+          "bits",
+          "block",
+          "features",
+          "group",
+          "id",
+          "kv_mse",
+          "native_correct",
+          "native_nll",
+          "regret",
+          "script",
+          "task"
+        ]
+      },
+      "interventions.jsonl": {
+        "rows": 96,
+        "status": {
+          "ok": 96
+        },
+        "sha256": "1a97e70dbfd52ac36a3f215e20c4dfc7bc905d4cf6a7b9596b3238ebc0c1b350",
+        "fields": [
+          "bits",
+          "condition",
+          "correct",
+          "group",
+          "id",
+          "mean_intervention_mse",
+          "native_correct",
+          "native_nll",
+          "nll",
+          "regret",
+          "script",
+          "spans",
+          "task"
+        ]
+      }
+    }
+  },
+  "B": {
+    "source_archive": "V3_P1B_budgeted_allocation_839a00888bcb25cb.zip",
+    "source_sha256": "d5cc9a22e5611976bc1b180e42c30b081c979f39b9c5a9d42f0bf3f0b401b159",
+    "release_archive": "P1B_numeric_records.zip",
+    "release_sha256": "5bcf83ff4ffa2c8eb49f5b11e4454d815401cbac9916bcc8f7a812a0af777ab8",
+    "members": {
+      "allocation_results.jsonl": {
+        "rows": 1665,
+        "status": {
+          "ok": 1665
+        },
+        "sha256": "b71514947b5e766bea755047080ce512ccf0607ab744d7cff11c9da02e34a747",
+        "fields": [
+          "benchmark",
+          "bpe",
+          "budget",
+          "cap_bytes",
+          "context_tokens",
+          "correct",
+          "decode_s",
+          "dense_replay_s",
+          "depth",
+          "encode_s",
+          "f1",
+          "group",
+          "id",
+          "incremental_peak_bytes",
+          "native_correct",
+          "native_nll",
+          "nll",
+          "peak_allocated_bytes",
+          "physical_bytes",
+          "policy",
+          "regret",
+          "script",
+          "status",
+          "target_context",
+          "task"
+        ]
+      },
+      "regional_probes.jsonl": {
+        "rows": 288,
+        "status": {
+          "ok": 288
+        },
+        "sha256": "49c00c2ec4faa0b5f8d6b0ba4792db7433e17d072c3944bc9fe9338844c48a89",
+        "fields": [
+          "bits",
+          "block",
+          "features",
+          "group",
+          "id",
+          "kv_mse",
+          "native_correct",
+          "native_nll",
+          "regret",
+          "script",
+          "task"
+        ]
+      },
+      "exact_allocator_checks.jsonl": {
+        "rows": 48,
+        "status": {
+          "ok": 48
+        },
+        "sha256": "202ad19a4bd7a174d4c754a44ac19d8209012bb3e69546e9475a6ba152673775",
+        "fields": [
+          "blocks",
+          "budget",
+          "exact_bytes",
+          "exact_surrogate",
+          "greedy_bytes",
+          "greedy_surrogate",
+          "group",
+          "id",
+          "surrogate_gap"
+        ]
+      }
+    }
+  },
+  "C": {
+    "source_archive": "P1C_asymmetric_outlier_v1_28113afe2c6af1c9.zip",
+    "source_sha256": "1403b2bd07f40eb4394960c32391b70b5bcbb6e391d655b28c66024213ef3258",
+    "release_archive": "P1C_numeric_records.zip",
+    "release_sha256": "0af1cb4cad5f59dc05eeff549fe130a2c6a9a8fd69dbf8aa94886e3665123557",
+    "members": {
+      "c_calibration.jsonl": {
+        "rows": 720,
+        "status": {
+          "ok": 720
+        },
+        "sha256": "0f08c915d21a5e8fca6b58a180a1aef08d6b3e3575289e98a59151173ed62890",
+        "fields": [
+          "action",
+          "bits",
+          "group",
+          "id",
+          "intervention_bytes",
+          "kv_mse",
+          "mode",
+          "native_correct",
+          "regret",
+          "script",
+          "task",
+          "unit"
+        ]
+      },
+      "c_evaluation.jsonl": {
+        "rows": 2928,
+        "status": {
+          "ok": 2928
+        },
+        "sha256": "d4ea5b0c8c5706d4066fa9dcd7688b90fa004584d16d8262fc2b744adee15c2f",
+        "fields": [
+          "bpe",
+          "budget",
+          "cap_bytes",
+          "case_id",
+          "condition",
+          "context_tokens",
+          "correct",
+          "decode_s",
+          "dense_replay_s",
+          "depth",
+          "encode_s",
+          "group",
+          "id",
+          "native_correct",
+          "native_nll",
+          "nll",
+          "physical_bytes",
+          "plan",
+          "policy",
+          "regret",
+          "script",
+          "serialized",
+          "status",
+          "target_context",
+          "task"
+        ]
+      }
+    }
+  },
+  "D": {
+    "source_archive": "P1Final_D_resume_G_v1_evidence.zip",
+    "source_sha256": "5e10b424ef409477b24c2cf1704c2db775e95de7a4e04ac7ec14fe03a0e3c92e",
+    "release_archive": "P1D_numeric_records.zip",
+    "release_sha256": "91e214024ccc8734850eef2745cedd6df09ef5ece5f5500ccac116b93518e5d9",
+    "members": {
+      "results.jsonl": {
+        "rows": 12096,
+        "status": {
+          "ok": 11844,
+          "unsupported_context": 252
+        },
+        "sha256": "67f7703802fc296d7a1f3c2f1193bc421658b014fc01e8df166463cf8eaabfae",
+        "fields": [
+          "bpe",
+          "bytes",
+          "cap_bytes",
+          "case",
+          "choice_nll",
+          "condition",
+          "context_tokens",
+          "correct",
+          "id",
+          "model",
+          "nll",
+          "nll_tokens",
+          "plan",
+          "retrieval_length",
+          "retrieval_position",
+          "revision",
+          "status",
+          "task"
+        ]
+      }
+    }
+  },
+  "E": {
+    "source_archive": "P1E_systems_v1_257759a5cf38c797.zip",
+    "source_sha256": "3495f8d90910b0fc5ebb0ac402332d890f036bf53aadd44761577d6262db6fc4",
+    "release_archive": "P1E_numeric_records.zip",
+    "release_sha256": "5b9507625b6489c53a7594befc6d47aad786cc83bb5ef23936e81a1c7e1a5496",
+    "members": {
+      "systems.jsonl": {
+        "rows": 550,
+        "status": {
+          "unavailable": 100,
+          "ok": 450
+        },
+        "sha256": "abcd3b31d9ff9089154d14646dc71e6caf78a28fd2abf86eaa40d083aa2f1caf",
+        "fields": [
+          "cap_bytes",
+          "condition",
+          "correct",
+          "decode_tokens",
+          "decode_tokens_per_s",
+          "encode_ms",
+          "end_allocated_delta",
+          "first_forward_ms",
+          "gpu_payload_bytes",
+          "id",
+          "length",
+          "median_itl_ms",
+          "model",
+          "needle_position",
+          "p95_itl_ms",
+          "peak_decode_bytes",
+          "peak_prefill_bytes",
+          "peak_total_bytes",
+          "persistent_allocated_delta",
+          "plan",
+          "plan_ms",
+          "prefill_ms",
+          "rep",
+          "revision",
+          "status",
+          "ttft_ms"
+        ]
+      }
+    }
+  },
+  "F": {
+    "source_archive": "P1F_layerwise_competitive_v1_9e092fd1265abdd5 (1).zip",
+    "source_sha256": "4f16eb6041ef696618c43c62553bc6cd52d78d314b385bed66856b045af9d044",
+    "release_archive": "P1F_numeric_records.zip",
+    "release_sha256": "098398ff2190e9716d6bf0ffbd74bbd4801abd41955620ba26628c93e473f409",
+    "members": {
+      "systems.jsonl": {
+        "rows": 772,
+        "status": {
+          "ok": 672,
+          "unavailable": 100
+        },
+        "sha256": "eb805aa39108102f6d4e3cd75ebcad59175c7baeb82aad760d60502e0b508bc2",
+        "fields": [
+          "baseline_allocated_bytes",
+          "cap_bytes",
+          "condition",
+          "correct",
+          "decode_tokens",
+          "decode_tokens_per_s",
+          "encode_ms",
+          "end_allocated_delta",
+          "first_forward_ms",
+          "gpu_payload_bytes",
+          "id",
+          "length",
+          "median_itl_ms",
+          "model",
+          "needle_position",
+          "p95_itl_ms",
+          "peak_decode_bytes",
+          "peak_prefill_bytes",
+          "peak_reserved_growth_bytes",
+          "peak_total_bytes",
+          "persistent_allocated_delta",
+          "plan",
+          "plan_ms",
+          "prefill_ms",
+          "rep",
+          "revision",
+          "stage",
+          "status",
+          "suffix_bytes",
+          "ttft_ms"
+        ]
+      }
+    }
+  },
+  "G": {
+    "source_archive": "P1Final_D_resume_G_v1_evidence.zip",
+    "source_sha256": "5e10b424ef409477b24c2cf1704c2db775e95de7a4e04ac7ec14fe03a0e3c92e",
+    "release_archive": "P1G_numeric_records.zip",
+    "release_sha256": "fb69a5e6d6ba22bda87ecaf14d8b023d5ba42c7da5e7ba59963eedbbbe3b99c7",
+    "members": {
+      "calibration.jsonl": {
+        "rows": 576,
+        "status": {
+          "ok": 576
+        },
+        "sha256": "5532a0235092d22771e0c3afd5f765f2b5abf9d34a7f9ec542fb6a64cc880dff",
+        "fields": [
+          "action",
+          "id",
+          "intervention_nll",
+          "model",
+          "mse",
+          "native_nll",
+          "physical_bytes",
+          "regret",
+          "revision",
+          "seed",
+          "unit"
+        ]
+      },
+      "systems.jsonl": {
+        "rows": 648,
+        "status": {
+          "ok": 576,
+          "unsupported_context": 72
+        },
+        "sha256": "3583f1e5246231382d04bcb9d8dae2ae58b9fbb40c5ba4e46d206999da5cf105",
+        "fields": [
+          "baseline_allocated_bytes",
+          "cap_bytes",
+          "condition",
+          "correct",
+          "decode_tokens",
+          "decode_tokens_per_s",
+          "encode_ms",
+          "end_allocated_delta",
+          "first_forward_ms",
+          "gpu_payload_bytes",
+          "id",
+          "length",
+          "median_itl_ms",
+          "model",
+          "needle_position",
+          "p95_itl_ms",
+          "peak_decode_bytes",
+          "peak_prefill_bytes",
+          "peak_reserved_growth_bytes",
+          "peak_total_bytes",
+          "persistent_allocated_delta",
+          "plan",
+          "plan_ms",
+          "prefill_ms",
+          "rep",
+          "revision",
+          "seed",
+          "stage",
+          "status",
+          "suffix_bytes",
+          "ttft_ms"
+        ]
+      }
+    }
+  }
+}

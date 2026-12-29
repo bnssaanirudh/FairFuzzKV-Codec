@@ -57,3 +57,7 @@ Snapshots retain selected source aggregate CSV tables, frozen policies, pinned p
 4. Consolidate results with multiplicity-corrected paired inference and negative results; audit novelty, references, licensing and reproducibility before submission.
 
 Notebook cells compile locally; original GPU evidence is from the recovered archives, not a new GPU execution of this commit. Run each notebook in a separate GPU runtime, keep its configuration fixed to resume, and preserve parity gates. The earlier package test suite was not rerun as no package implementation is changed.
+
+### Complete sanitized P1A–G evidence and P1H status
+
+See [numeric_release/README.md](numeric_release/README.md) for all 21,395 numerical condition and diagnostic records, archive integrity receipts, reproducible CPU sensitivity analysis, and PNG figures. The [P1H protocol](FairFuzzKV_P1H_Official_Upstream_LongBench_Final.ipynb) now includes a standalone ZIP backup cell; P1H GPU execution remains pending. Raw source data, generated text, original checkpoint archives and the private draft manuscript are not part of the public release.
