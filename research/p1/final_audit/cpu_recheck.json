@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "byte_identical": {
+    "C_static.csv": true,
+    "G_matched_summary.csv": true,
+    "G_matched_HQQ4g16.csv": true,
+    "systems_medians.csv": true,
+    "G_numeric_cases.csv": true,
+    "F_numeric_cases.csv": true,
+    "E_numeric_cases.csv": true,
+    "D_numeric_cases.csv": true,
+    "D_task_summary.csv": true,
+    "D_paired_accuracy.csv": true,
+    "coverage.csv": true,
+    "integrity.json": true,
+    "paired_extension.csv": true
+  },
+  "n_files": 13
+}
