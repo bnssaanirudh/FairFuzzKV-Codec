@@ -1,0 +1,13 @@
+phase,table,records,ok,unsupported_context,unavailable
+A,paired_results.jsonl,720,720,0.0,0.0
+A,regional_probes.jsonl,288,288,0.0,0.0
+A,interventions.jsonl,96,96,0.0,0.0
+B,allocation_results.jsonl,1665,1665,0.0,0.0
+B,regional_probes.jsonl,288,288,0.0,0.0
+C,c_evaluation.jsonl,2928,2928,0.0,0.0
+C,c_calibration.jsonl,720,720,0.0,0.0
+D,P1D/results.jsonl,12096,11844,252.0,0.0
+E,systems.jsonl,550,450,0.0,100.0
+F,systems.jsonl,772,672,0.0,100.0
+G,P1G/systems.jsonl,648,576,72.0,0.0
+G,P1G/calibration.jsonl,576,576,0.0,0.0
