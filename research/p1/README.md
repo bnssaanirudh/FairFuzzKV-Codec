@@ -1,3 +1,19 @@
+# Paper 1 validation — final CPU checkpoint, 2026-12-29
+
+**Current report:** [Final consolidated audit](final_audit/README.md) supersedes the historical 28 December checkpoint below. All seven phases are recorded: 20,823 successful records including calibration, 324 unsupported-context conditions and 200 unavailable backend conditions; 48 B solver checks are separate. Six archives passed ZIP CRC and 166 SHA-256 member checks. D now has all 12,096 planned condition records; G has 648 plus 576 calibration records. Paired analysis: frozen mixed65 353/718 versus native 357/718, with 345/357 native-correct cases retained; pooled case-cluster bootstrap delta -0.56 pp (95% CI -1.81 to 0.69). HQQ memory-matched comparison 48/48 vs 30/48, concentrated in Qwen1.5B. Layer-local streaming reduces actual peak incremental allocation at long contexts while slowing decoding. No equivalence, universal superiority or fused-kernel claim.
+
+- [Reproducible CPU analysis](final_audit/audit.py)
+- [Coverage](final_audit/coverage.csv) · [Integrity](final_audit/integrity.json)
+- [D paired results](final_audit/D_paired_accuracy.csv) · [D task results](final_audit/D_task_summary.csv)
+- [G matched HQQ](final_audit/G_matched_summary.csv) · [Systems medians](final_audit/systems_medians.csv)
+- [P1F source notebook](notebooks/FairFuzzKV_P1F_Layerwise_Optimization_Competitive_Benchmarks.ipynb)
+
+The original private evidence contains external prompts and generation text, and is not redistributed here. Remaining: related-work novelty verification, licensing, manuscript, and final submission checks.
+
+---
+
+## Historical checkpoint (not current coverage)
+
 # Paper 1 research validation — 2026-12-28 checkpoint
 
 This is an additive research track. The notebooks are standalone prototypes, not changes to the existing package implementation. The original Gate 1 fragmentation finding remains WEAK_PASS, and P1A's native cohort gate did not pass. Do not present the project as establishing multilingual fairness or a causal fragmentation effect.
