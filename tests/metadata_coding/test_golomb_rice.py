@@ -1,4 +1,3 @@
-import pytest
 from fairfuzzkv_codec.metadata_coding.golomb_rice import GolombRiceEncoder
 
 def test_empty_list():

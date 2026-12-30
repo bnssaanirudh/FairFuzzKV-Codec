@@ -1,6 +1,8 @@
+from typing import Optional
+
 import torch
 
-def k_means(data: torch.Tensor, codebook: torch.Tensor, max_iters: int = 100, tol: float = 1e-4, batch_size: int = None) -> torch.Tensor:
+def k_means(data: torch.Tensor, codebook: torch.Tensor, max_iters: int = 100, tol: float = 1e-4, batch_size: Optional[int] = None) -> torch.Tensor:
     """
     Run k-means on the data with the given initial codebook.
     data: [N, D]
@@ -51,7 +53,7 @@ def k_means(data: torch.Tensor, codebook: torch.Tensor, max_iters: int = 100, to
             
     return codebook
 
-def train_lbg(data: torch.Tensor, num_clusters: int, vector_dim: int, seed: int, max_iters: int = 10, tol: float=1e-4, batch_size: int = None) -> torch.Tensor:
+def train_lbg(data: torch.Tensor, num_clusters: int, vector_dim: int, seed: int, max_iters: int = 10, tol: float=1e-4, batch_size: Optional[int] = None) -> torch.Tensor:
     """
     Train a codebook using the Linde-Buzo-Gray (LBG) algorithm.
     """

@@ -1,13 +1,12 @@
 import torch
 import json
-import struct
 from typing import Tuple, Dict, Any
 from fairfuzzkv_codec.codec.base import BaseCodec
 from fairfuzzkv_codec.codec.binary_serializer import BinarySerializer, ByteAccountant
 from fairfuzzkv_codec.codec.format_v1 import FairFuzzKVWriter, FairFuzzKVReader
 from fairfuzzkv_codec.metadata_coding.golomb_rice import GolombRiceEncoder
 from fairfuzzkv_codec.quantization.uniform import compute_scales_and_zeropoints, quantize_uniform, dequantize_uniform
-from fairfuzzkv_codec.pruning.topk import compute_topk_mask, apply_topk_pruning
+from fairfuzzkv_codec.pruning.topk import compute_topk_mask
 
 class FullKVFP16Codec(BaseCodec):
     def __init__(self, config_hash: str):
@@ -128,6 +127,8 @@ class TopKCodec(BaseCodec):
         accountant.add_component("tensor_data_retained", len(val_bytes), len(val_bytes) * 8)
         
         byte_stream = writer.finalize()
+        # The writer above owns an in-memory stream, so finalize returns bytes.
+        assert byte_stream is not None
         metadata["accountant_report"] = accountant.report()
         return byte_stream, metadata
 

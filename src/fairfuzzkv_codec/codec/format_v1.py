@@ -6,7 +6,6 @@ from typing import Dict, List, Tuple, Optional, BinaryIO
 MAGIC_BYTES = b"FFKV"
 VERSION = 1
 ENDIAN_MARKER = 0x1234
-import io
 
 class Section:
     def __init__(self, section_type: int, payload: bytes):
@@ -23,11 +22,13 @@ class FairFuzzKVWriter:
         self.config_hash = config_hash.encode("utf-8")
         self.sections: List[Section] = []
         self._stream = stream
-        self._memory_stream = None if stream else io.BytesIO()
+        self._memory_stream: Optional[io.BytesIO] = None if stream else io.BytesIO()
 
     @property
     def output_stream(self) -> BinaryIO:
-        return self._stream if self._stream else self._memory_stream
+        stream = self._stream if self._stream else self._memory_stream
+        assert stream is not None, "__init__ always sets one of the two streams"
+        return stream
 
     def add_section(self, section_type: int, payload: bytes):
         self.sections.append(Section(section_type, payload))

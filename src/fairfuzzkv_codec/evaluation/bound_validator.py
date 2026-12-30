@@ -2,7 +2,7 @@ import torch
 import math
 
 class BoundValidator:
-    """
+    r"""
     Validates the local error bound for a single attention layer/head.
     Bound: ||O - \hat{O}||_2 <= 2 * M * p_E
     Where:
@@ -32,7 +32,7 @@ class BoundValidator:
         # 1. Full attention
         logits = torch.matmul(query, key.transpose(-2, -1)) * scale # [1, seq_len]
         attn_weights = torch.nn.functional.softmax(logits, dim=-1) # [1, seq_len]
-        O = torch.matmul(attn_weights, value) # [1, head_dim]
+        out_full = torch.matmul(attn_weights, value) # [1, head_dim]
         
         # 2. Pruned attention
         # We simulate pruning by setting logits of evicted tokens to -inf
@@ -56,7 +56,7 @@ class BoundValidator:
             M = 0.0
             
         # Error
-        error = torch.norm(O - O_hat, p=2, dim=-1).item()
+        error = torch.norm(out_full - O_hat, p=2, dim=-1).item()
         bound = 2.0 * M * p_E
         
         slack = bound - error

@@ -1,5 +1,4 @@
-import math
-from typing import List, Dict, Tuple
+from typing import Dict, List, Tuple
 from dataclasses import dataclass
 
 @dataclass
@@ -29,11 +28,11 @@ class ExactAllocator:
             
         # DP table: dp[cost] = min_distortion
         # Initialize with infinity
-        dp = {0: (0.0, [])} # cost -> (distortion, [chosen_options])
+        dp: Dict[int, Tuple[float, List[CohortOption]]] = {0: (0.0, [])} # cost -> (distortion, [chosen_options])
         
-        for l in range(L):
-            next_dp = {}
-            for opt in self.cohort_options[l]:
+        for layer in range(L):
+            next_dp: Dict[int, Tuple[float, List[CohortOption]]] = {}
+            for opt in self.cohort_options[layer]:
                 for current_cost, (current_dist, choices) in dp.items():
                     new_cost = current_cost + opt.cost
                     if new_cost <= self.budget:
@@ -72,7 +71,7 @@ class GreedyAllocator:
             return [], 0.0, 0
             
         current_choices = [0] * L
-        current_cost = sum(self.cohort_options[l][0].cost for l in range(L))
+        current_cost = sum(self.cohort_options[layer][0].cost for layer in range(L))
         
         if current_cost > self.budget:
             raise ValueError("Infeasible budget: Cannot satisfy even the minimum allocations.")
@@ -82,11 +81,11 @@ class GreedyAllocator:
             best_l = -1
             best_marginal_utility = -1.0
             
-            for l in range(L):
-                idx = current_choices[l]
-                if idx + 1 < len(self.cohort_options[l]):
-                    opt_curr = self.cohort_options[l][idx]
-                    opt_next = self.cohort_options[l][idx + 1]
+            for layer in range(L):
+                idx = current_choices[layer]
+                if idx + 1 < len(self.cohort_options[layer]):
+                    opt_curr = self.cohort_options[layer][idx]
+                    opt_next = self.cohort_options[layer][idx + 1]
                     
                     cost_diff = opt_next.cost - opt_curr.cost
                     if cost_diff <= 0:
@@ -99,7 +98,7 @@ class GreedyAllocator:
                         
                         if marginal_utility > best_marginal_utility:
                             best_marginal_utility = marginal_utility
-                            best_l = l
+                            best_l = layer
                             
             if best_l == -1:
                 break # No more valid upgrades
@@ -110,7 +109,7 @@ class GreedyAllocator:
             current_cost += (opt_next.cost - opt_curr.cost)
             current_choices[best_l] += 1
             
-        final_choices = [self.cohort_options[l][current_choices[l]] for l in range(L)]
+        final_choices = [self.cohort_options[layer][current_choices[layer]] for layer in range(L)]
         final_dist = sum(opt.distortion for opt in final_choices)
         
         return final_choices, final_dist, current_cost

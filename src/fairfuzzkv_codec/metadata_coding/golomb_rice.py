@@ -1,6 +1,6 @@
 import math
 import struct
-from typing import List, Tuple
+from typing import List
 
 class BitWriter:
     def __init__(self):
@@ -76,7 +76,6 @@ class GolombRiceEncoder:
         # 1. Evaluate Rice Coding
         mean_gap = sum(gaps) / len(gaps)
         k = max(0, int(math.ceil(math.log2(math.log(2) * mean_gap)))) if mean_gap > 0 else 0
-        m = 1 << k
         
         # Estimate Rice bits
         rice_bits = 0
