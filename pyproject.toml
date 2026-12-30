@@ -34,6 +34,9 @@ dev = [
     "hypothesis>=6.158.1",
     "mypy>=2.3.0",
     "pytest>=9.1.1",
+    # CI runs `pytest --cov=fairfuzzkv_codec`; --cov comes from pytest-cov, not
+    # from coverage alone, so without this the test step cannot start.
+    "pytest-cov>=6.0",
     "ruff>=0.15.22",
     "types-psutil>=7.2.2.20260518",
     "types-regex>=2026.7.19.20260720",
