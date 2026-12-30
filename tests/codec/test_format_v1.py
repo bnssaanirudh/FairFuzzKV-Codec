@@ -1,6 +1,8 @@
+import io
+
 import pytest
-import struct
-import zlib
+from hypothesis import given, strategies as st
+
 from fairfuzzkv_codec.codec.format_v1 import FairFuzzKVWriter, FairFuzzKVReader
 
 def test_format_v1_valid_roundtrip():
@@ -51,8 +53,6 @@ def test_format_v1_truncated():
     with pytest.raises(ValueError):
         FairFuzzKVReader(data[:len(data)-5])
 
-from hypothesis import given, strategies as st
-import io
 
 @given(st.binary())
 def test_fuzz_reader(data):

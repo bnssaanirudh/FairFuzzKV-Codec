@@ -1,0 +1,9 @@
+model,length,n,seeds,frozen_success,hqq_success,mean_relative_gap
+HuggingFaceTB/SmolLM2-1.7B-Instruct,2048,6,3,6,6,0.0400749941410827
+HuggingFaceTB/SmolLM2-1.7B-Instruct,7680,6,3,6,6,0.020670724099208348
+Qwen/Qwen2.5-1.5B-Instruct,2048,6,3,6,0,0.0210325047801147
+Qwen/Qwen2.5-1.5B-Instruct,7680,6,3,6,0,0.048832271762208
+Qwen/Qwen2.5-1.5B-Instruct,15872,6,3,6,0,0.020393063583815
+Qwen/Qwen2.5-3B-Instruct,2048,6,3,6,6,0.0210325047801147
+Qwen/Qwen2.5-3B-Instruct,7680,6,3,6,6,0.061583577712609895
+Qwen/Qwen2.5-3B-Instruct,15872,6,3,6,6,0.0230355680563961

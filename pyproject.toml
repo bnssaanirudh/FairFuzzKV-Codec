@@ -34,10 +34,28 @@ dev = [
     "hypothesis>=6.158.1",
     "mypy>=2.3.0",
     "pytest>=9.1.1",
+    # CI runs `pytest --cov=fairfuzzkv_codec`; --cov comes from pytest-cov, not
+    # from coverage alone, so without this the test step cannot start.
+    "pytest-cov>=6.0",
     "ruff>=0.15.22",
     "types-psutil>=7.2.2.20260518",
     "types-regex>=2026.7.19.20260720",
+    # research/p1 analysis scripts (audit.py, sensitivity.py, paired_extension.py).
+    # Not imported by the package itself; without these a clean checkout cannot run
+    # the reproduction commands documented in research/p1.
+    "pandas>=2.2",
+    "scipy>=1.14",
 ]
+
+[tool.ruff]
+# research/ holds published evidence: Colab notebook exports whose SHA-256 values are
+# recorded in research/p1/numeric_release/numeric_release_manifest.json. Reformatting
+# them would invalidate the receipts that make the evidence auditable, so they are
+# excluded from linting rather than rewritten. They are artifacts, not source.
+extend-exclude = ["research"]
+
+[tool.mypy]
+exclude = "^research/"
 
 [[tool.mypy.overrides]]
 module = "sklearn.*"

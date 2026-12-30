@@ -1,0 +1,36 @@
+{
+  "archive_sha256": "5e6a4df33a2af0306fb7b1cb5e11d44fbb7c7ceb3b3c173b12175f1c4f46d88d",
+  "sha256_members_verified": 20,
+  "test_ok": 648,
+  "calibration_ok": 135,
+  "unique_test_cases": 36,
+  "unique_calibration_cases": 9,
+  "parity": {
+    "Qwen/Qwen2.5-1.5B-Instruct": true,
+    "Qwen/Qwen2.5-3B-Instruct": true,
+    "HuggingFaceTB/SmolLM2-1.7B-Instruct": true
+  },
+  "calibration_selection_verified": true,
+  "matched_counts_recomputed": true,
+  "pooled_f1_deltas_recomputed": true,
+  "truncated_native_prompts": 61,
+  "runtime": {
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "gpu": "Tesla T4",
+    "python": "3.13.18",
+    "transformers": "4.48.3",
+    "hqq": "0.2.8",
+    "hub": "0.28.1"
+  },
+  "limitations": [
+    "sampled LongBench custom harness; not official leaderboard",
+    "KVTuner backend + restricted calibration search; not original full search",
+    "variable-length greedy decoding, batch one",
+    "matched allocation comparisons conditional on tolerance",
+    "Only 36 distinct test questions reused across 3 models; 108 model-case pairs.",
+    "Baseline parity checks are native vs FairFuzzKV raw16, not upstream quantized equivalence.",
+    "No rerun of GPU inference; audit of supplied receipts.",
+    "Bootstrap intervals read from original receipt; pooled differences independently recomputed."
+  ]
+}

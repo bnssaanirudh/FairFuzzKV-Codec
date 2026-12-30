@@ -1,5 +1,5 @@
 import torch
-from typing import List, Tuple, Dict
+from typing import List, Tuple
 from fairfuzzkv_codec.quantization.uniform import compute_scales_and_zeropoints, quantize_uniform, dequantize_uniform
 from fairfuzzkv_codec.quantization.lbg import train_lbg
 from fairfuzzkv_codec.quantization.nearest_codeword import NearestCodewordEncoder

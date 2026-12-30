@@ -2,7 +2,7 @@ import struct
 from collections import Counter
 import heapq
 from fairfuzzkv_codec.metadata_coding.golomb_rice import BitWriter, BitReader
-from typing import List, Dict, Tuple
+from typing import List, Dict
 
 class HuffmanNode:
     def __init__(self, symbol=None, freq=0, left=None, right=None):
@@ -30,8 +30,7 @@ class EntropyEncoder:
             # Only one symbol
             node = heap[0]
             # Write num_symbols, num_unique(1), symbol
-            header = struct.pack("<III", len(symbols), 1, node.symbol)
-            return header
+            return struct.pack("<III", len(symbols), 1, node.symbol)
             
         while len(heap) > 1:
             left = heapq.heappop(heap)
@@ -52,6 +51,17 @@ class EntropyEncoder:
                 build_map(node.right, path + "1")
                 
         build_map(root, "")
+
+        # shortcut: code_val is packed as a 4-byte int below, so a Huffman depth
+        # past 32 cannot round-trip. Reachable only with Fibonacci-degenerate
+        # frequencies over 34+ symbols, which the codebook indices this encodes
+        # do not produce. Upgrade to canonical/length-limited Huffman if a caller
+        # ever feeds genuinely skewed alphabets.
+        max_depth = max(len(c) for c in code_map.values())
+        assert max_depth <= 32, (
+            f"Huffman depth {max_depth} exceeds the 32-bit code field; "
+            "this alphabet needs length-limited Huffman"
+        )
         
         writer = BitWriter()
         # Header: num_symbols, num_unique

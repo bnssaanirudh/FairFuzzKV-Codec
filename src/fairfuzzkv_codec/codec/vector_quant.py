@@ -1,5 +1,5 @@
 import torch
-from typing import Any, Dict, Optional, Tuple, List
+from typing import Any, Dict, List, Optional, Tuple
 import enum
 
 from fairfuzzkv_codec.codec.base import BaseCodec
@@ -68,7 +68,7 @@ class VectorQuantCodec(BaseCodec):
         
         # We need to iterate based on granularity
         if self.granularity == VectorGranularity.PER_TENSOR:
-            groups = [("global", None)]
+            groups: List[Tuple[str, Optional[Dict[str, Any]]]] = [("global", None)]
         elif self.granularity == VectorGranularity.PER_LAYER:
             groups = [(f"layer_{i}", {"layer": i}) for i in range(num_layers)]
         elif self.granularity == VectorGranularity.PER_HEAD:
@@ -204,13 +204,13 @@ class VectorQuantCodec(BaseCodec):
             if "head" in key:
                 # PER_HEAD: key format is layer_{i}_head_{j}
                 parts = key.split("_")
-                l = int(parts[1])
+                layer = int(parts[1])
                 h = int(parts[3])
-                reconstructed_vectors.select(LAYER_DIM, l).select(HEAD_DIM-1, h).copy_(group_recon.squeeze(LAYER_DIM).squeeze(HEAD_DIM-1))
+                reconstructed_vectors.select(LAYER_DIM, layer).select(HEAD_DIM-1, h).copy_(group_recon.squeeze(LAYER_DIM).squeeze(HEAD_DIM-1))
             elif "layer" in key:
                 # PER_LAYER: key format is layer_{i}
-                l = int(key.split("_")[1])
-                reconstructed_vectors.select(LAYER_DIM, l).copy_(group_recon.squeeze(LAYER_DIM))
+                layer = int(key.split("_")[1])
+                reconstructed_vectors.select(LAYER_DIM, layer).copy_(group_recon.squeeze(LAYER_DIM))
             elif "cohort" in key:
                 # COHORT_CONDITIONED: key format is cohort_{c}
                 # Since decoding requires the original cohort_labels, we would need to pass them to decode()

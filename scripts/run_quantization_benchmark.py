@@ -2,7 +2,7 @@ import json
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Union
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
@@ -53,6 +53,8 @@ def benchmark_kv_distortion(output_dir: Path) -> List[Dict[str, Any]]:
 
     records = []
     for cfg in CONFIGS:
+        codec_k: Union[VectorQuantCodec, ScalarQuantCodec]
+        codec_v: Union[VectorQuantCodec, ScalarQuantCodec]
         if cfg.get("is_vq"):
             codec_k = VectorQuantCodec("bench", tensor_name="k", vector_dim=cfg["vector_dim"], num_clusters=cfg["num_clusters"], granularity=cfg["granularity"], policy=cfg["policy"])
             codec_v = VectorQuantCodec("bench", tensor_name="v", vector_dim=cfg["vector_dim"], num_clusters=cfg["num_clusters"], granularity=cfg["granularity"], policy=cfg["policy"])
@@ -96,6 +98,8 @@ def benchmark_task_accuracy(output_dir: Path, num_groups: int = 20) -> List[Dict
 
     records = []
     for cfg in CONFIGS:
+        codec_k: Union[VectorQuantCodec, ScalarQuantCodec]
+        codec_v: Union[VectorQuantCodec, ScalarQuantCodec]
         if cfg.get("is_vq"):
             codec_k = VectorQuantCodec("bench-task", tensor_name="k", vector_dim=cfg["vector_dim"], num_clusters=cfg["num_clusters"], granularity=cfg["granularity"], policy=cfg["policy"])
             codec_v = VectorQuantCodec("bench-task", tensor_name="v", vector_dim=cfg["vector_dim"], num_clusters=cfg["num_clusters"], granularity=cfg["granularity"], policy=cfg["policy"])

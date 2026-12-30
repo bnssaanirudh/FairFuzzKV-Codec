@@ -1,4 +1,4 @@
-from typing import List, Tuple, Dict
+from typing import List, Tuple, Union
 from fairfuzzkv_codec.allocation.solvers import CohortOption, ExactAllocator, GreedyAllocator
 from fairfuzzkv_codec.allocation.curve_fitting import ExponentialCurveFitter
 
@@ -21,15 +21,15 @@ class Orchestrator:
         
     def _build_options(self) -> List[List[CohortOption]]:
         options = []
-        for l in range(self.L):
-            count = self.cohort_counts[l]
+        for layer in range(self.L):
+            count = self.cohort_counts[layer]
             if count == 0:
                 # Empty cohort: costs nothing, 0 distortion
                 options.append([CohortOption(bit_level=0.0, cost=0, distortion=0.0)])
                 continue
                 
-            bits, dists = self.cohort_rd_curves[l]
-            overheads = self.metadata_overheads[l]
+            bits, dists = self.cohort_rd_curves[layer]
+            overheads = self.metadata_overheads[layer]
             
             fitter = ExponentialCurveFitter(bits, dists)
             
@@ -43,11 +43,11 @@ class Orchestrator:
                 cohort_opts.append(CohortOption(bit_level=b, cost=cost, distortion=distortion))
                 
             if not cohort_opts:
-                raise ValueError(f"Cohort {l} has no valid options satisfying min_bits={self.min_bits}.")
+                raise ValueError(f"Cohort {layer} has no valid options satisfying min_bits={self.min_bits}.")
                 
             # Ensure strictly increasing cost and strictly decreasing distortion
             # We filter out pareto-dominated options
-            pareto_opts = []
+            pareto_opts: List[CohortOption] = []
             cohort_opts.sort(key=lambda x: (x.cost, x.distortion))
             
             for opt in cohort_opts:
@@ -76,6 +76,7 @@ class Orchestrator:
         if min_cost > budget:
             raise ValueError(f"Infeasible budget: minimum cost {min_cost} exceeds budget {budget}.")
             
+        solver: Union[ExactAllocator, GreedyAllocator]
         if use_exact:
             solver = ExactAllocator(budget, cohort_options)
         else:

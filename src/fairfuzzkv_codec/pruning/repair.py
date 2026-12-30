@@ -1,5 +1,5 @@
 import dataclasses
-from typing import List, Optional, Tuple
+from typing import List, Optional
 import torch
 from fairfuzzkv_codec.unicode_grouping.schema import GroupRecord
 
@@ -75,8 +75,9 @@ class RepairLayer:
         seq_len = base_mask.size(0)
         
         def group_is_retained(g: GroupRecord) -> bool:
-            if not g.token_indices: return False
-            return repaired_mask[g.token_indices[0]].item()
+            if not g.token_indices:
+                return False
+            return bool(repaired_mask[g.token_indices[0]].item())
 
         retained_groups = [g for g in groups if group_is_retained(g)]
         evicted_groups = [g for g in groups if not group_is_retained(g)]
@@ -134,10 +135,12 @@ class RepairLayer:
                     # Accept!
                     current_p_E = proposed_p_E
                     for t_idx in candidate_group.token_indices:
-                        if t_idx < seq_len: repaired_mask[t_idx] = True
+                        if t_idx < seq_len:
+                            repaired_mask[t_idx] = True
                     for r_group in groups_to_evict:
                         for t_idx in r_group.token_indices:
-                            if t_idx < seq_len: repaired_mask[t_idx] = False
+                            if t_idx < seq_len:
+                                repaired_mask[t_idx] = False
                             
                     # Remove from retained list to avoid double eviction
                     for r_group in groups_to_evict:

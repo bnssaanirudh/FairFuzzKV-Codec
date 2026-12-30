@@ -1,6 +1,5 @@
 import numpy as np
-from typing import List, Tuple, Callable
-import warnings
+from typing import List
 
 class MonotoneInterpolator:
     """

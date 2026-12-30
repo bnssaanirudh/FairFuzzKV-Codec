@@ -1,8 +1,7 @@
 import torch
-import warnings
 
 try:
-    import faiss
+    import faiss  # type: ignore[import-not-found]
     HAS_FAISS = True
 except ImportError:
     HAS_FAISS = False
@@ -38,9 +37,10 @@ class NearestCodewordEncoder:
         if self.use_faiss:
             for start in range(0, N, chunk_size):
                 end = min(start + chunk_size, N)
-                batch = data[start:end].detach().cpu().numpy()
-                _, I = self.index.search(batch, 1)
-                indices[start:end] = torch.from_numpy(I[:, 0]).to(data.device)
+                assert self.index is not None, "index is built whenever use_faiss is set"
+                batch_np = data[start:end].detach().cpu().numpy()
+                _, found = self.index.search(batch_np, 1)
+                indices[start:end] = torch.from_numpy(found[:, 0]).to(data.device)
         else:
             cb_sq = (self.codebook ** 2).sum(dim=1).unsqueeze(0) # [1, K]
             

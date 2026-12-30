@@ -1,6 +1,5 @@
 import torch
-import pytest
-from fairfuzzkv_codec.pruning.selectors import TopAttentionMassSelector, GroupAwareSelector, AggregationRule
+from fairfuzzkv_codec.pruning.selectors import GroupAwareSelector, AggregationRule
 from fairfuzzkv_codec.pruning.repair import RepairLayer, RepairLogger
 from fairfuzzkv_codec.evaluation.bound_validator import BoundValidator
 from fairfuzzkv_codec.unicode_grouping.schema import GroupRecord, SurfaceUnitType

@@ -1,0 +1,42 @@
+{
+  "A": {
+    "archive": "V3_P1A_scientific_validation_f56b3e1df9ecce6f.zip",
+    "sha256": "9e656f3b075faedff9ac31192acba50b2eece427288aba39eef4ce9696b6cd0e",
+    "checked_members": 27,
+    "crc": "pass"
+  },
+  "B": {
+    "archive": "V3_P1B_budgeted_allocation_839a00888bcb25cb.zip",
+    "sha256": "d5cc9a22e5611976bc1b180e42c30b081c979f39b9c5a9d42f0bf3f0b401b159",
+    "checked_members": 27,
+    "crc": "pass"
+  },
+  "C": {
+    "archive": "P1C_asymmetric_outlier_v1_28113afe2c6af1c9.zip",
+    "sha256": "1403b2bd07f40eb4394960c32391b70b5bcbb6e391d655b28c66024213ef3258",
+    "checked_members": 22,
+    "crc": "pass"
+  },
+  "E": {
+    "archive": "P1E_systems_v1_257759a5cf38c797.zip",
+    "sha256": "3495f8d90910b0fc5ebb0ac402332d890f036bf53aadd44761577d6262db6fc4",
+    "checked_members": 17,
+    "crc": "pass"
+  },
+  "F": {
+    "archive": "P1F_layerwise_competitive_v1_9e092fd1265abdd5 (1).zip",
+    "sha256": "4f16eb6041ef696618c43c62553bc6cd52d78d314b385bed66856b045af9d044",
+    "checked_members": 23,
+    "crc": "pass"
+  },
+  "DG": {
+    "archive": "P1Final_D_resume_G_v1_evidence.zip",
+    "sha256": "5e10b424ef409477b24c2cf1704c2db775e95de7a4e04ac7ec14fe03a0e3c92e",
+    "checked_members": 50,
+    "crc": "pass"
+  },
+  "additional_diagnostics": {
+    "G_calibration": 576,
+    "B_solver_checks": 48
+  }
+}

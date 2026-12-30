@@ -80,6 +80,8 @@ class BinarySerializer:
             accountant.add_component(f"tensor_data_{name}", len(payload), 8 + len(name_bytes)*8 + logical_bits)
             
         final_bytes = writer.finalize()
+        # The writer above owns an in-memory stream, so finalize returns bytes.
+        assert final_bytes is not None
         return final_bytes, accountant
 
     @staticmethod
